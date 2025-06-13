@@ -1,8 +1,4 @@
-package vue
-
 import javafx.application.Application
-import javafx.event.ActionEvent
-import javafx.event.EventHandler
 import javafx.geometry.Insets
 import javafx.geometry.Pos
 import javafx.scene.Scene
@@ -13,16 +9,25 @@ import javafx.scene.text.Font
 import javafx.scene.text.FontWeight
 import javafx.stage.Stage
 
-class AccueilVue : BorderPane() {
+class AccueilVue : Application() {
 
-    init{
+    // Déclaration des boutons comme propriétés de classe
+    private val inscriptionBtn = Button("S'inscrire")
+    private val connexionBtn = Button("Se connecter")
+    private val creerPartieBtn = Button("Créer une partie")
+    private val rejoindrePartieBtn = Button("Rejoindre une partie")
+    private val gameIdField = TextField()
 
-        this.style = "-fx-background-color: #f5f5f5;"
+    override fun start(primaryStage: Stage) {
+        primaryStage.title = "Qui est-ce ?"
+
+        val root = BorderPane()
+        root.style = "-fx-background-color: #f5f5f5;"
         val topSection = createTopSection()
         val leftSection = createJoinableGamesSection()
         val rightSection = createGameActionsSection()
-        val boutonRejoindre : Button? = null
-        this.top = topSection
+
+        root.top = topSection
 
         val bottomContainer = HBox(20.0)
         bottomContainer.padding = Insets(20.0)
@@ -34,7 +39,11 @@ class AccueilVue : BorderPane() {
         rightSection.prefWidth = 400.0
 
         bottomContainer.children.addAll(leftSection, rightSection)
-        this.center = bottomContainer
+        root.center = bottomContainer
+
+        val scene = Scene(root, 1000.0, 700.0)
+        primaryStage.scene = scene
+        primaryStage.show()
     }
 
     private fun createTopSection(): VBox {
@@ -56,17 +65,25 @@ class AccueilVue : BorderPane() {
         val buttonContainer = HBox(10.0)
         buttonContainer.alignment = Pos.CENTER
 
-        val prenomButton = Button("S'inscrire")
-        prenomButton.prefWidth = 200.0
-        prenomButton.prefHeight = 40.0
-        prenomButton.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 14px;"
+        // Configuration des boutons déclarés comme propriétés
+        inscriptionBtn.prefWidth = 200.0
+        inscriptionBtn.prefHeight = 40.0
+        inscriptionBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 14px;"
 
-        val nomButton = Button("Se connecter")
-        nomButton.prefWidth = 200.0
-        nomButton.prefHeight = 40.0
-        nomButton.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 14px;"
+        connexionBtn.prefWidth = 200.0
+        connexionBtn.prefHeight = 40.0
+        connexionBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 14px;"
 
-        buttonContainer.children.addAll(prenomButton, nomButton)
+        // Ajout des événements
+        inscriptionBtn.setOnAction {
+            showAlert("Inscription", "Fonctionnalité d'inscription à implémenter")
+        }
+
+        connexionBtn.setOnAction {
+            showAlert("Connexion", "Fonctionnalité de connexion à implémenter")
+        }
+
+        buttonContainer.children.addAll(inscriptionBtn, connexionBtn)
         characterSelection.children.add(buttonContainer)
 
         container.children.addAll(title, subtitle, characterSelection)
@@ -119,12 +136,17 @@ class AccueilVue : BorderPane() {
         playerCount.textFill = Color.GRAY
         gameInfo.children.addAll(gameName, playerCount)
 
+        // Création d'un bouton local pour chaque partie (c'est acceptable ici car chaque partie a son propre bouton)
         val joinButton = Button("REJOINDRE PARTIE")
         joinButton.prefWidth = 150.0
         joinButton.prefHeight = 30.0
         joinButton.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 15; -fx-font-weight: bold; -fx-font-size: 10px;"
 
-        val creator = Label("Créér par\n\"${game.creator}\"")
+        joinButton.setOnAction {
+            showAlert("Rejoindre partie", "Rejoindre ${game.name} créée par ${game.creator}")
+        }
+
+        val creator = Label("Créé par\n\"${game.creator}\"")
         creator.font = Font.font("Arial", FontWeight.NORMAL, 10.0)
         creator.textFill = Color.GRAY
         creator.alignment = Pos.CENTER
@@ -141,28 +163,27 @@ class AccueilVue : BorderPane() {
         container.alignment = Pos.CENTER
         container.prefHeight = 350.0
 
-        val createButton = Button("Créer une partie")
-        createButton.prefWidth = 350.0
-        createButton.prefHeight = 50.0
-        createButton.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
+        // Configuration des boutons déclarés comme propriétés
+        creerPartieBtn.prefWidth = 350.0
+        creerPartieBtn.prefHeight = 50.0
+        creerPartieBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
 
-        val gameIdField = TextField()
         gameIdField.promptText = "ID de la partie"
         gameIdField.prefWidth = 350.0
         gameIdField.prefHeight = 40.0
         gameIdField.style = "-fx-background-color: #d3d3d3; -fx-background-radius: 20; -fx-font-size: 14px;"
         gameIdField.alignment = Pos.CENTER
 
-        val joinButton = Button("Rejoindre une partie")
-        joinButton.prefWidth = 350.0
-        joinButton.prefHeight = 50.0
-        joinButton.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
+        rejoindrePartieBtn.prefWidth = 350.0
+        rejoindrePartieBtn.prefHeight = 50.0
+        rejoindrePartieBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
 
-        createButton.setOnAction {
+        // Ajout des événements
+        creerPartieBtn.setOnAction {
             showAlert("Créer une partie", "Fonctionnalité de création de partie à implémenter")
         }
 
-        joinButton.setOnAction {
+        rejoindrePartieBtn.setOnAction {
             val gameId = gameIdField.text
             if (gameId.isNotBlank()) {
                 showAlert("Rejoindre une partie", "Tentative de rejoindre la partie: $gameId")
@@ -171,7 +192,7 @@ class AccueilVue : BorderPane() {
             }
         }
 
-        container.children.addAll(createButton, gameIdField, joinButton)
+        container.children.addAll(creerPartieBtn, gameIdField, rejoindrePartieBtn)
         return container
     }
 
@@ -183,13 +204,13 @@ class AccueilVue : BorderPane() {
         alert.showAndWait()
     }
 
-    fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
-        bouton.onAction = action
-    }
-
     data class GameInfo(
         val name: String,
         val playerCount: String,
         val creator: String
     )
+}
+
+fun main() {
+    Application.launch(AccueilVue::class.java)
 }
