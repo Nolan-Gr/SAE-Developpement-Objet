@@ -5,10 +5,15 @@ import javafx.scene.Scene
 import javafx.scene.control.*
 import javafx.scene.layout.*
 import javafx.scene.paint.Color
+import javafx.scene.shape.Rectangle
 import javafx.scene.shape.Circle
 import javafx.scene.text.Font
 import javafx.scene.text.FontWeight
+import javafx.scene.image.Image
+import javafx.scene.image.ImageView
 import javafx.stage.Stage
+import java.io.File
+import kotlin.random.Random
 
 class PartieVue : Application() {
 
@@ -21,11 +26,20 @@ class PartieVue : Application() {
     private val questionField = TextField()
     private val questionBox = TextField()
 
+    // Dossier contenant les images des personnages
+    private val imageFolder = "resources/but1"
+    private var imageFiles = mutableListOf<File>()
+    private var randomizedImages = mutableListOf<File>()
+
     override fun start(primaryStage: Stage) {
         primaryStage.title = "Trouve le personnage"
 
+        // Charger les images du dossier et les mélanger aléatoirement
+        loadImagesFromFolder()
+        randomizeImages()
+
         val mainContainer = HBox()
-        mainContainer.spacing = 10.0
+        mainContainer.spacing = 75.0
         mainContainer.padding = Insets(20.0)
         mainContainer.style = "-fx-background-color: #f0f0f0;"
 
@@ -39,6 +53,30 @@ class PartieVue : Application() {
         primaryStage.show()
 
         setupButtonEvents()
+    }
+
+    private fun loadImagesFromFolder() {
+        val folder = File(imageFolder)
+        if (folder.exists() && folder.isDirectory) {
+            imageFiles = folder.listFiles { file ->
+                file.isFile && file.name.lowercase().endsWith(".jpg") ||
+                        file.name.lowercase().endsWith(".png") ||
+                        file.name.lowercase().endsWith(".jpeg")
+            }?.toMutableList() ?: mutableListOf()
+        } else {
+            println("Dossier d'images non trouvé: $imageFolder")
+        }
+    }
+
+    private fun randomizeImages() {
+        // Créer une copie mélangée de la liste d'images
+        randomizedImages = imageFiles.shuffled(Random.Default).toMutableList()
+        println("Images mélangées: ${randomizedImages.size} images trouvées")
+
+        // Afficher les noms des fichiers pour debug (optionnel)
+        randomizedImages.forEachIndexed { index, file ->
+            println("Position $index: ${file.name}")
+        }
     }
 
     private fun setupButtonEvents() {
@@ -90,38 +128,80 @@ class PartieVue : Application() {
         grid.padding = Insets(10.0)
         grid.style = "-fx-border-color: #333333; -fx-border-width: 2px;"
 
-        // Créer une grille 6x4 de personnages
+        var imageIndex = 0
         for (row in 0 until 4) {
             for (col in 0 until 6) {
-                val characterCard = createCharacterCard("Prénom")
+                val (namePart1, namePart2) = if (imageIndex < randomizedImages.size) {
+                    splitFilename(randomizedImages[imageIndex].nameWithoutExtension)
+                } else {
+                    Pair("Inconnu", "")
+                }
+                val characterCard = createCharacterCard(namePart1, namePart2, imageIndex)
                 grid.add(characterCard, col, row)
+                imageIndex++
             }
         }
 
         return grid
     }
 
-    private fun createCharacterCard(name: String): VBox {
+    private fun splitFilename(filename: String): Pair<String, String> {
+        val parts = filename.split("_", limit = 2)
+        return when (parts.size) {
+            1 -> Pair(parts[0], "")
+            2 -> Pair(parts[0], parts[1])
+            else -> Pair(filename, "")
+        }
+    }
+
+    private fun createCharacterCard(namePart1: String, namePart2: String, imageIndex: Int): VBox {
         val card = VBox()
         card.spacing = 5.0
         card.alignment = Pos.CENTER
         card.padding = Insets(8.0)
         card.style = "-fx-border-color: #333333; -fx-border-width: 1px; -fx-background-color: white;"
-        card.prefWidth = 90.0
-        card.prefHeight = 110.0
+        card.prefWidth = 110.0
+        card.prefHeight = 160.0
 
-        // Icône de personnage (cercle simple)
-        val personIcon = Circle(28.0, Color.LIGHTGRAY)
-        personIcon.stroke = Color.BLACK
-        personIcon.strokeWidth = 2.0
+        val imageContainer = StackPane()
+        imageContainer.prefWidth = 80.0
+        imageContainer.prefHeight = 100.0
 
-        // Nom du personnage
-        val nameLabel = Label(name)
-        nameLabel.font = Font.font("Arial", 10.0)
+        if (imageIndex < randomizedImages.size) {
+            try {
+                val imageFile = randomizedImages[imageIndex]
+                val image = Image(imageFile.toURI().toString())
+                val imageView = ImageView(image)
 
-        card.children.addAll(personIcon, nameLabel)
+                imageView.fitWidth = 76.0
+                imageView.fitHeight = 96.0
+                imageView.isPreserveRatio = false
 
-        // Effet de clic
+                imageContainer.children.add(imageView)
+            } catch (e: Exception) {
+                println("Erreur lors du chargement de l'image: ${e.message}")
+                val fallbackRect = Rectangle(76.0, 96.0)
+                fallbackRect.fill = Color.LIGHTGRAY
+                imageContainer.children.add(fallbackRect)
+            }
+        } else {
+            val placeholderRect = Rectangle(76.0, 96.0)
+            placeholderRect.fill = Color.LIGHTGRAY
+            imageContainer.children.add(placeholderRect)
+        }
+
+        val nameLabel1 = Label(namePart1)
+        nameLabel1.font = Font.font("Arial", 10.0)
+
+        val nameLabel2 = Label(namePart2)
+        nameLabel2.font = Font.font("Arial", FontWeight.BOLD, 10.0)
+        nameLabel2.style = "-fx-text-fill: #555555;"
+
+        val nameContainer = VBox(2.0, nameLabel2, nameLabel1)
+        nameContainer.alignment = Pos.CENTER
+
+        card.children.addAll(imageContainer, nameContainer)
+
         card.setOnMouseClicked {
             if (card.style.contains("-fx-background-color: #ffcccc;")) {
                 card.style = "-fx-border-color: #333333; -fx-border-width: 1px; -fx-background-color: white;"
@@ -174,13 +254,11 @@ class PartieVue : Application() {
         questionSection.alignment = Pos.CENTER_LEFT
         questionSection.padding = Insets(10.0, 0.0, 0.0, 0.0)
 
-        // Configuration du champ de question
         questionField.promptText = "Poser une question"
         questionField.style = "-fx-background-radius: 30; -fx-border-radius: 30; -fx-background-color: #e0e0e0;"
 
         val spacer = Region()
 
-        // Configuration du bouton d'envoi
         sendButton.style = "-fx-background-color: #333333; -fx-text-fill: white; -fx-background-radius: 30;"
 
         val gridWidth = 580.0
@@ -200,19 +278,10 @@ class PartieVue : Application() {
         rightSection.alignment = Pos.TOP_RIGHT
         rightSection.padding = Insets(40.0, 20.0, 0.0, 0.0)
 
-        // Personnage mystère (grand cercle noir)
         val mysteryCharacter = createMysteryCharacter()
-
-        // Petite grille de personnages
         val smallGrid = createSmallCharacterGrid()
-
-        // Question de l'adversaire
         val questionBoxContainer = createQuestionBox()
-
-        // Boutons Oui/Non
         val responseButtons = createResponseButtons()
-
-        // Boutons d'action
         val actionButtons = createActionButtons()
 
         rightSection.children.addAll(smallGrid, mysteryCharacter, questionBoxContainer, responseButtons, actionButtons)
@@ -227,14 +296,12 @@ class PartieVue : Application() {
         characterContainer.spacing = 10.0
         characterContainer.alignment = Pos.CENTER
 
-        // Cadre avec personnage mystère
         val frame = StackPane()
-        frame.prefWidth = 150.0
-        frame.prefHeight = 150.0
+        frame.prefWidth = 200.0
+        frame.prefHeight = 200.0
         frame.style = "-fx-border-color: #333333; -fx-border-width: 3px; -fx-background-color: white; "
 
-        // Label "Prénom"
-        val nameLabel = Label("Prénom")
+        val nameLabel = Label("Personnage Mystère")
         nameLabel.font = Font.font("Arial", FontWeight.BOLD, 16.0)
 
         characterContainer.children.addAll(frame, nameLabel)
@@ -243,7 +310,6 @@ class PartieVue : Application() {
     }
 
     private fun createQuestionBox(): TextField {
-        // Configuration de la zone de question de l'adversaire
         questionBox.promptText = "Question de l'adversaire"
         questionBox.prefWidth = 250.0
         questionBox.prefHeight = 40.0
@@ -257,12 +323,10 @@ class PartieVue : Application() {
         buttonsContainer.spacing = 10.0
         buttonsContainer.alignment = Pos.CENTER
 
-        // Configuration du bouton Oui (vert)
         yesButton.prefWidth = 120.0
         yesButton.prefHeight = 40.0
         yesButton.style = "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 14px;"
 
-        // Configuration du bouton Non (rouge)
         noButton.prefWidth = 120.0
         noButton.prefHeight = 40.0
         noButton.style = "-fx-background-color: #f44336; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 14px;"
@@ -276,12 +340,10 @@ class PartieVue : Application() {
         actionContainer.spacing = 10.0
         actionContainer.alignment = Pos.CENTER
 
-        // Configuration du bouton "Devinez personnage"
         guessButton.prefWidth = 180.0
         guessButton.prefHeight = 35.0
         guessButton.style = "-fx-background-color: #333333; -fx-text-fill: white; -fx-background-radius: 15;"
 
-        // Configuration du bouton "Voir historique"
         historyButton.prefWidth = 180.0
         historyButton.prefHeight = 35.0
         historyButton.style = "-fx-background-color: #333333; -fx-text-fill: white; -fx-background-radius: 15;"
