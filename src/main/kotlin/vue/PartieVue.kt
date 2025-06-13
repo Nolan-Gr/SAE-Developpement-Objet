@@ -1,4 +1,6 @@
 import javafx.application.Application
+import javafx.event.ActionEvent
+import javafx.event.EventHandler
 import javafx.geometry.Insets
 import javafx.geometry.Pos
 import javafx.scene.Scene
@@ -15,7 +17,7 @@ import javafx.stage.Stage
 import java.io.File
 import kotlin.random.Random
 
-class PartieVue : Application() {
+class PartieVue : HBox(){
 
     private val sendButton = Button("Envoyer")
     private val yesButton = Button("Oui")
@@ -31,26 +33,19 @@ class PartieVue : Application() {
     private var imageFiles = mutableListOf<File>()
     private var randomizedImages = mutableListOf<File>()
 
-    override fun start(primaryStage: Stage) {
-        primaryStage.title = "Trouve le personnage"
-
+    init{
         // Charger les images du dossier et les mélanger aléatoirement
         loadImagesFromFolder()
         randomizeImages()
 
-        val mainContainer = HBox()
-        mainContainer.spacing = 75.0
-        mainContainer.padding = Insets(20.0)
-        mainContainer.style = "-fx-background-color: #f0f0f0;"
+        this.spacing = 75.0
+        this.padding = Insets(20.0)
+        this.style = "-fx-background-color: #f0f0f0;"
 
         val leftSection = createLeftSection()
         val rightSection = createRightSection()
 
-        mainContainer.children.addAll(leftSection, rightSection)
-
-        val scene = Scene(mainContainer, 1200.0, 800.0)
-        primaryStage.scene = scene
-        primaryStage.show()
+        this.children.addAll(leftSection, rightSection)
 
         setupButtonEvents()
     }
@@ -351,8 +346,8 @@ class PartieVue : Application() {
         actionContainer.children.addAll(guessButton, historyButton)
         return actionContainer
     }
-}
 
-fun main() {
-    Application.launch(PartieVue::class.java)
+    fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
+        bouton.onAction = action
+    }
 }

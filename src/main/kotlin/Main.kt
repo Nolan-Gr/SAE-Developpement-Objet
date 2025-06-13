@@ -21,10 +21,14 @@ class MainQuiEstCe: Application() {
         val sceneaccueil = Scene(accueilVue, dimensionx, dimensiony)
         val chargementVue = ChargementVue()
         val chargementScene = Scene(chargementVue, dimensionx, dimensiony)
-        val boutonrejoindre = accueilVue.rejoindrePartieBtn
+        val partieVue = PartieVue()
+        val partieScene = Scene(partieVue, 1000.0, 800.0)
+        val boutoncreation = accueilVue.creerPartieBtn
         val boutonannuler = chargementVue.btnAnnuler
-        accueilVue.fixeControleurBouton(boutonrejoindre, ControleurRejoindrePartie(accueilVue,model,chargementScene,primaryStage))
+        val boutontest = chargementVue.testAlexis
+        accueilVue.fixeControleurBouton(boutoncreation, ControleurRejoindrePartie(accueilVue,model,chargementScene,primaryStage))
         chargementVue.fixeControleurBouton(boutonannuler, ControleurAnnulerChargement(chargementVue,model,sceneaccueil,primaryStage))
+        chargementVue.fixeControleurBouton(boutontest, ControleurAnnulerChargement(chargementVue,model,partieScene,primaryStage))
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }

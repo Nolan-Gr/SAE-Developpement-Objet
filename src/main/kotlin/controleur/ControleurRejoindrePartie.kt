@@ -16,7 +16,6 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
     private val model : ModelePartie
     private val nouvScene : Scene
     private val primaryStage : Stage
-    var scene : Scene? = null
 
     init {
         this.vue = vue
