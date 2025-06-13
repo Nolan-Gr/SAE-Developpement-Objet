@@ -1,4 +1,8 @@
+package vue
+
 import javafx.application.Application
+import javafx.event.ActionEvent
+import javafx.event.EventHandler
 import javafx.geometry.Insets
 import javafx.geometry.Pos
 import javafx.scene.Scene
@@ -17,7 +21,7 @@ class AccueilVue : BorderPane() {
         val topSection = createTopSection()
         val leftSection = createJoinableGamesSection()
         val rightSection = createGameActionsSection()
-
+        val boutonRejoindre : Button? = null
         this.top = topSection
 
         val bottomContainer = HBox(20.0)
@@ -177,6 +181,10 @@ class AccueilVue : BorderPane() {
         alert.headerText = null
         alert.contentText = message
         alert.showAndWait()
+    }
+
+    fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
+        bouton.onAction = action
     }
 
     data class GameInfo(
