@@ -1,6 +1,8 @@
 plugins {
     kotlin("jvm") version "2.1.21"
     kotlin("plugin.serialization") version "2.1.21"
+    id("org.openjfx.javafxplugin") version "0.1.0"
+    application
 }
 
 group = "iut.info.sa201.2025"
@@ -12,6 +14,11 @@ repositories {
         isAllowInsecureProtocol = true
     }
     mavenCentral()
+}
+
+javafx {
+    version="21"
+    modules("javafx.controls", "javafx.fxml")
 }
 
 dependencies {
