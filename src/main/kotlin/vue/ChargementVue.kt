@@ -56,7 +56,7 @@ class ChargementVue : VBox() {
 
         padding = Insets(20.0, 20.0, 20.0, 50.0)
         changerEtat()
-        children.addAll(labelTitre, labelSubtitle, labelID, labelAttente, btnAnnuler)
+        children.addAll(labelTitre, labelSubtitle, labelID, labelAttente, btnAnnuler, testAlexis)
         alignment = Pos.CENTER
     }
 
