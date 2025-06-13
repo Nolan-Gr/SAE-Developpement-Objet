@@ -203,7 +203,3 @@ class AccueilVue : BorderPane(){
         val creator: String
     )
 }
-
-fun main() {
-    Application.launch(AccueilVue::class.java)
-}
