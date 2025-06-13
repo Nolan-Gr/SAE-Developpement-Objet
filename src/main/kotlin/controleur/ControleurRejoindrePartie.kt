@@ -11,21 +11,21 @@ import vue.AccueilVue
 import vue.ChargementVue
 import vue.FinPartieVue
 
-class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvVue : ChargementVue, primaryStage : Stage) : EventHandler<ActionEvent> {
+class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScene : Scene, primaryStage : Stage) : EventHandler<ActionEvent> {
     private val vue : AccueilVue
     private val model : ModelePartie
-    private val nouvVue : ChargementVue
+    private val nouvScene : Scene
     private val primaryStage : Stage
+    var scene : Scene? = null
 
     init {
         this.vue = vue
         this.model = model
-        this.nouvVue = nouvVue
+        this.nouvScene = nouvScene
         this.primaryStage = primaryStage
     }
 
     override fun handle(event : ActionEvent){
-        val nouvscene = Scene(nouvVue,dimensionx,dimensiony)
-        primaryStage.scene = nouvscene
+        primaryStage.scene = nouvScene
     }
 }

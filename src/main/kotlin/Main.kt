@@ -1,3 +1,4 @@
+import controleur.ControleurAnnulerChargement
 import controleur.ControleurRejoindrePartie
 import info.but1.sae2025.QuiEstCeClient
 import javafx.application.Application
@@ -16,12 +17,15 @@ class MainQuiEstCe: Application() {
     override fun start(primaryStage: Stage) {
 
         val model = ModelePartie()
-        val vue = AccueilVue()
-        val nouvVue = ChargementVue()
-        val scene = Scene(vue, dimensionx, dimensiony)
-        val boutonrejoindre = vue.rejoindrePartieBtn
-        vue.fixeControleurBouton(boutonrejoindre, ControleurRejoindrePartie(vue,model,nouvVue,primaryStage))
-        primaryStage.scene = scene
+        val accueilVue = AccueilVue()
+        val sceneaccueil = Scene(accueilVue, dimensionx, dimensiony)
+        val chargementVue = ChargementVue()
+        val chargementScene = Scene(chargementVue, dimensionx, dimensiony)
+        val boutonrejoindre = accueilVue.rejoindrePartieBtn
+        val boutonannuler = chargementVue.btnAnnuler
+        accueilVue.fixeControleurBouton(boutonrejoindre, ControleurRejoindrePartie(accueilVue,model,chargementScene,primaryStage))
+        chargementVue.fixeControleurBouton(boutonannuler, ControleurAnnulerChargement(chargementVue,model,sceneaccueil,primaryStage))
+        primaryStage.scene = sceneaccueil
         primaryStage.show()
     }
 }
