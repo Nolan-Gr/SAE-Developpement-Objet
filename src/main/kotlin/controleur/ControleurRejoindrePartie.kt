@@ -8,12 +8,13 @@ import javafx.scene.Scene
 import javafx.stage.Stage
 import modele.ModelePartie
 import vue.AccueilVue
+import vue.ChargementVue
 import vue.FinPartieVue
 
-class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvVue : FinPartieVue, primaryStage : Stage) : EventHandler<ActionEvent> {
+class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvVue : ChargementVue, primaryStage : Stage) : EventHandler<ActionEvent> {
     private val vue : AccueilVue
     private val model : ModelePartie
-    private val nouvVue : FinPartieVue
+    private val nouvVue : ChargementVue
     private val primaryStage : Stage
 
     init {

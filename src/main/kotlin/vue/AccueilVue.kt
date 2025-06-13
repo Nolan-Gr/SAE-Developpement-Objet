@@ -1,4 +1,8 @@
+package vue
+
 import javafx.application.Application
+import javafx.event.ActionEvent
+import javafx.event.EventHandler
 import javafx.geometry.Insets
 import javafx.geometry.Pos
 import javafx.scene.Scene
@@ -12,11 +16,11 @@ import javafx.stage.Stage
 class AccueilVue : BorderPane(){
 
     // Déclaration des boutons comme propriétés de classe
-    private val inscriptionBtn = Button("S'inscrire")
-    private val connexionBtn = Button("Se connecter")
-    private val creerPartieBtn = Button("Créer une partie")
-    private val rejoindrePartieBtn = Button("Rejoindre une partie")
-    private val gameIdField = TextField()
+    val inscriptionBtn = Button("S'inscrire")
+    val connexionBtn = Button("Se connecter")
+    val creerPartieBtn = Button("Créer une partie")
+    val rejoindrePartieBtn = Button("Rejoindre une partie")
+    val gameIdField = TextField()
 
     init{
         this.style = "-fx-background-color: #f5f5f5;"
@@ -195,6 +199,10 @@ class AccueilVue : BorderPane(){
         alert.headerText = null
         alert.contentText = message
         alert.showAndWait()
+    }
+
+    fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
+        bouton.onAction = action
     }
 
     data class GameInfo(
