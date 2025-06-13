@@ -9,7 +9,7 @@ import javafx.scene.text.Font
 import javafx.scene.text.FontWeight
 import javafx.stage.Stage
 
-class AccueilVue : Application() {
+class AccueilVue : BorderPane(){
 
     // Déclaration des boutons comme propriétés de classe
     private val inscriptionBtn = Button("S'inscrire")
@@ -18,16 +18,13 @@ class AccueilVue : Application() {
     private val rejoindrePartieBtn = Button("Rejoindre une partie")
     private val gameIdField = TextField()
 
-    override fun start(primaryStage: Stage) {
-        primaryStage.title = "Qui est-ce ?"
-
-        val root = BorderPane()
-        root.style = "-fx-background-color: #f5f5f5;"
+    init{
+        this.style = "-fx-background-color: #f5f5f5;"
         val topSection = createTopSection()
         val leftSection = createJoinableGamesSection()
         val rightSection = createGameActionsSection()
 
-        root.top = topSection
+        this.top = topSection
 
         val bottomContainer = HBox(20.0)
         bottomContainer.padding = Insets(20.0)
@@ -39,11 +36,7 @@ class AccueilVue : Application() {
         rightSection.prefWidth = 400.0
 
         bottomContainer.children.addAll(leftSection, rightSection)
-        root.center = bottomContainer
-
-        val scene = Scene(root, 1000.0, 700.0)
-        primaryStage.scene = scene
-        primaryStage.show()
+        this.center = bottomContainer
     }
 
     private fun createTopSection(): VBox {
