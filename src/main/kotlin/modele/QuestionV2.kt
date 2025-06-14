@@ -1,6 +1,6 @@
 package modele
 
-class Question {
+class QuestionV2 : ActionV2() {
     private var texte: String = ""
 
     fun getQuestions(): String {

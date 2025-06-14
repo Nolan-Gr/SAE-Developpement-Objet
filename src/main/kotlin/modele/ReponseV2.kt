@@ -1,6 +1,6 @@
 package modele
 
-class Reponse {
+class ReponseV2 : ActionV2() {
     private var valeur: Boolean = false
 
     fun getValeur(): Boolean {
