@@ -4,6 +4,7 @@ import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.util.network.UnresolvedAddressException
 import io.mockk.every
 import io.mockk.mockk
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
@@ -17,11 +18,17 @@ import kotlin.test.assertNotNull
 
 class TestLib {
 
-    private var client: QuiEstCeClient = QuiEstCeClient("172.26.69.145", 8080)
+    private lateinit var client: QuiEstCeClient
 
-    //IL FAUT PENSER A CHANGER LES NOMS OU PRENOMS AVANT D'EXEC
-    private val joueur1 = client.requeteCreationJoueur("r200020020000", "tututuutututu")
-    private val joueur2 = client.requeteCreationJoueur("r2000200200", "tututuutututuu")
+    /** UTILISEZ CA POUR LES TESTS
+    joueur1 : id = 600970250 ; cle = d88bc12e4e6c92c1bc3830fafffb6a61 ; nom/prenom = "test_Nono"
+    joueur2 : id = 1323451152 ; cle = 845f7889177389813e718a6416120276 ; nom/prenom = "test_Lolo"
+     **/
+
+    @BeforeEach
+    fun lancementServ() {
+        client = QuiEstCeClient("172.26.69.145", 8080)
+    }
 
     //-----------TEST CONSTRUCTEUR-----------
 
@@ -103,8 +110,8 @@ class TestLib {
 
     @Test
     fun RequeteJoueur_TC1(){
-        val idJoueur = client.requeteJoueur(joueur1.id)
-        assertNotNull(joueur1)
+        val idJoueur = client.requeteJoueur(600970250)
+        assertNotNull(idJoueur)
     }
 
     @Test
@@ -143,34 +150,34 @@ class TestLib {
     @Test
     fun CreaPartie_TC1(){
         assertThrows<IllegalArgumentException> {
-            client.requeteCreationPartie(-1, joueur1.cle)
+            client.requeteCreationPartie(-1, "d88bc12e4e6c92c1bc3830fafffb6a61")
         }
     }
 
     @Test
     fun CreaPartie_TC2(){
         assertThrows<IllegalArgumentException> {
-            client.requeteCreationPartie(joueur1.id, "coucou")
+            client.requeteCreationPartie(600970250, "coucou")
         }
     }
 
     @Test
     fun CreaPartie_TC3(){
         assertThrows<QuiEstCeException> {
-            client.requeteCreationPartie(1239010, joueur1.cle)
+            client.requeteCreationPartie(1239010, "d88bc12e4e6c92c1bc3830fafffb6a61")
         }
     }
 
     @Test
     fun CreaPartie_TC4(){
         assertThrows<IllegalArgumentException> {
-            client.requeteCreationPartie(joueur1.id, "a".repeat(32))
+            client.requeteCreationPartie(600970250, "a".repeat(31))
         }
     }
 
     @Test
     fun CreaPartie_TC5(){
-        val EtatPartie = client.requeteCreationPartie(joueur1.id, joueur1.cle)
+        val EtatPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertNotNull(EtatPartie)
     }
 
@@ -192,9 +199,117 @@ class TestLib {
 
     @Test
     fun RequeteEtatPartie_TC3(){
-        val partie = client.requeteCreationPartie(joueur1.id, joueur1.cle)
+        val partie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         val etat = client.requeteEtatPartie(partie)
         assertNotNull(etat)
+    }
+
+    //-----------TEST SUR LA REQUETE REJOINDRE PARTIE-----------
+
+    @Test
+    fun RequeteRejoindrePartie_TC1(){
+        assertThrows<IllegalArgumentException> {
+            client.requeteRejoindrePartie(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        }
+    }
+
+    @Test
+    fun RequeteRejoindrePartie_TC2(){
+        assertThrows<IllegalArgumentException> {
+            client.requeteRejoindrePartie(10, -1, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        }
+    }
+
+    @Test
+    fun RequeteRejoindrePartie_TC3(){
+        assertThrows<IllegalArgumentException> {
+            client.requeteRejoindrePartie(10, 600970250, "coucou")
+        }
+    }
+
+    @Test
+    fun RequeteRejoindrePartie_TC4(){
+        assertThrows<QuiEstCeException> {
+            client.requeteRejoindrePartie(123451243, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        }
+    }
+
+    @Test
+    fun RequeteRejoindrePartie_TC5(){
+        assertThrows<IllegalArgumentException> {
+            client.requeteRejoindrePartie(10, 600970250, "j".repeat(31))
+        }
+    }
+
+    @Test
+    fun RequeteRejoindrePartie_TC6(){
+        val clientMock = mockk<QuiEstCeClient>()
+        every { clientMock.requeteRejoindrePartie(10, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61") } throws QuiEstCeException("Serveur injoignable")
+
+        assertThrows<QuiEstCeException> {
+            clientMock.requeteRejoindrePartie(10, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        }
+    }
+
+    @Test
+    fun RequeteRejoindrePartie_TC7(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        val partieStart = client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertNotNull(partieStart)
+    }
+
+    //-----------TEST SUR LA REQUETE CHOIX PERSONNAGE-----------
+
+    @Test
+    fun RequeteChoixPerso_TC1(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChoixPersonnage(idPartie, 600970250, "j".repeat(31),1,1)
+        }
+    }
+
+    @Test
+    fun RequeteChoixPerso_TC2(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChoixPersonnage(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61",1,1)
+        }
+    }
+
+    @Test
+    fun RequeteChoixPerso_TC3(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChoixPersonnage(idPartie, 600970250, "coucou",1,1)
+        }
+    }
+
+    @Test
+    fun RequeteChoixPerso_TC4(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61",100,1)
+        }
+    }
+
+    @Test
+    fun RequeteChoixPerso_TC5(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61",1,100)
+        }
+    }
+
+    @Test
+    fun RequeteChoixPerso_TC6(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertNotNull(client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61",1,1))
     }
 
 }
