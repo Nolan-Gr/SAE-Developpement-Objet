@@ -181,6 +181,7 @@ class TestLib {
         assertNotNull(EtatPartie)
     }
 
+
     //-----------TEST SUR LA REQUETE DE l'ETAT D'UNE PARTIE-----------
 
     @Test
@@ -312,4 +313,323 @@ class TestLib {
         assertNotNull(client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61",1,1))
     }
 
+
+    //-----------TEST SUR LA REQUETE GRILLE JOUEUR-----------
+
+    @Test
+    fun RequeteGrilleJoueur_TC1(){
+        assertThrows<IllegalArgumentException> {
+            client.requeteGrilleJoueur(-1, 600970250)
+        }
+    }
+
+    @Test
+    fun RequeteGrilleJoueur_TC2(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteGrilleJoueur(idPartie, -1)
+        }
+    }
+
+    @Test
+    fun RequeteGrilleJoueur_TC3(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<QuiEstCeException> {
+            client.requeteGrilleJoueur(idPartie,11111111111)
+        }
+    }
+
+    @Test
+    fun RequeteGrilleJoueur_TC4(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertNotNull(client.requeteGrilleJoueur(idPartie, 600970250))
+    }
+
+    @Test
+    fun RequeteGrilleJoueur_TC5(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertNotNull(client.requeteGrilleJoueur(idPartie, 1323451152))
+    }
+
+
+    //-----------TEST SUR LA REQUETE JOUEURS-----------
+
+    @Test
+    fun RequeteJoueurs_TC1(){
+        assertNotNull(client.requeteJoueurs())
+    }
+
+    @Test
+    fun RequeteJoueurs_TC2(){
+        assert(client.requeteJoueurs().isNotEmpty())
+    }
+
+
+    //-----------TEST SUR LA LISTE PARTIES-----------
+
+    @Test
+    fun RequeteListeParties_TC1(){
+        assertNotNull(client.requeteListeParties())
+    }
+
+    @Test
+    fun RequeteListeParties_TC2(){
+        assert(client.requeteListeParties().isNotEmpty())
+    }
+
+
+    //-----------TEST SUR LA LISTE PARTIES CREES-----------
+
+    @Test
+    fun RequeteListePartiesTerminees_TC1(){
+        assertNotNull(client.requeteListePartiesTerminees())
+    }
+
+    @Test
+    fun RequeteListePartiesTerminees_TC2(){
+        assert(client.requeteListePartiesTerminees().isNotEmpty())
+    }
+
+    @Test
+    fun RequeteListePartiesTerminees_TC3(){
+        assert(client.requeteListePartiesTerminees().size < client.requeteListeParties().size)
+    }
+
+
+    //-----------TEST SUR LA LISTE PARTIES CREES-----------
+
+    @Test
+    fun RequeteListePartiesCrees_TC1(){
+        assertNotNull(client.requeteListePartiesCreees())
+    }
+
+    @Test
+    fun RequeteListePartiesCrees_TC2(){
+        assert(client.requeteListePartiesCreees().isNotEmpty())
+    }
+
+    @Test
+    fun RequeteListePartiesCrees_TC3(){
+        assert(client.requeteListePartiesCreees().size < client.requeteListeParties().size)
+    }
+
+
+    //-----------TEST SUR LA REQUETE DONNER REPONSE-----------
+
+    @Test
+    fun RequeteDonnerReponse_TC1(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteDonnerReponse(idPartie, 600970250, "j".repeat(31), "oui")
+        }
+    }
+
+    @Test
+    fun RequeteDonnerReponse_TC2(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteDonnerReponse(idPartie, -1, "d88bc12e4e6c92c1bc3830fafffb6a61", "oui")
+        }
+    }
+
+    @Test
+    fun RequeteDonnerReponse_TC3(){
+        assertThrows<IllegalArgumentException> {
+            client.requeteDonnerReponse(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "oui")
+        }
+    }
+
+    @Test
+    fun RequeteDonnerReponse_TC4(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<QuiEstCeException> {
+            client.requeteDonnerReponse(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "oui")
+        }
+    }
+
+    @Test
+    fun RequeteDonnerReponse_TC5(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteDonnerReponse(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "reponse")
+        }
+    }
+
+    @Test
+    fun RequeteDonnerReponse_TC6(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        client.requeteGrilleJoueur(idPartie, 600970250)
+        client.requeteGrilleJoueur(idPartie, 1323451152)
+        client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
+        client.requeteChoixPersonnage(idPartie, 1323451152, "845f7889177389813e718a6416120276", 2, 2)
+        client.requetePoserQuestion(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
+        assertNotNull(client.requeteDonnerReponse(idPartie, 1323451152, "845f7889177389813e718a6416120276", "oui"))
+    }
+
+
+    //-----------TEST SUR LA REQUETE POSER QUESTION-----------
+
+    @Test
+    fun RequetePoserQuestion_TC1(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requetePoserQuestion(idPartie, 600970250, "j".repeat(31), "question")
+        }
+    }
+
+    @Test
+    fun RequetePoserQuestion_TC2(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requetePoserQuestion(idPartie, -1, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
+        }
+    }
+
+    @Test
+    fun RequetePoserQuestion_TC3(){
+        assertThrows<IllegalArgumentException> {
+            client.requetePoserQuestion(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
+        }
+    }
+
+    @Test
+    fun RequetePoserQuestion_TC4(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<QuiEstCeException> {
+            client.requetePoserQuestion(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
+        }
+    }
+
+    @Test
+    fun RequetePoserQuestion_TC5(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        client.requeteGrilleJoueur(idPartie, 600970250)
+        client.requeteGrilleJoueur(idPartie, 1323451152)
+        client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
+        client.requeteChoixPersonnage(idPartie, 1323451152, "845f7889177389813e718a6416120276", 2, 2)
+        assertNotNull(client.requetePoserQuestion(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question"))
+    }
+
+
+    //-----------TEST SUR LA REQUETE CHERCHER ENCORE-----------
+
+    @Test
+    fun RequeteChercherEncore_TC1(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChercherEncore(idPartie, 600970250, "j".repeat(31))
+        }
+    }
+
+    @Test
+    fun RequeteChercherEncore_TC2(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChercherEncore(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        }
+    }
+
+    @Test
+    fun RequeteChercherEncore_TC3(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<IllegalArgumentException> {
+            client.requeteChercherEncore(idPartie, -1, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        }
+    }
+
+    @Test
+    fun RequeteChercherEncore_TC4(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        assertThrows<QuiEstCeException> {
+            client.requeteChercherEncore(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        }
+    }
+
+    @Test
+    fun RequeteChercherEncore_TC5(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        client.requeteGrilleJoueur(idPartie, 600970250)
+        client.requeteGrilleJoueur(idPartie, 1323451152)
+        client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
+        client.requeteChoixPersonnage(idPartie, 1323451152, "845f7889177389813e718a6416120276", 2, 2)
+        client.requetePoserQuestion(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
+        client.requeteDonnerReponse(idPartie, 1323451152, "845f7889177389813e718a6416120276", "oui")
+        assertNotNull(client.requeteChercherEncore(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61"))
+    }
+
+
+    //-----------TEST SUR LA REQUETE TROUVE-----------
+
+    @Test
+    fun RequeteTrouve_TC1(){
+        assertThrows<IllegalArgumentException> {
+            client.requeteTrouve(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
+        }
+    }
+
+    @Test
+    fun RequeteTrouve_TC2(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteTrouve(idPartie, -1, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
+        }
+    }
+
+    @Test
+    fun RequeteTrouve_TC3(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteTrouve(idPartie, 600970250, "coucou", 1, 1)
+        }
+    }
+
+    @Test
+    fun RequeteTrouve_TC4(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteTrouve(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 100, 1)
+        }
+    }
+
+    @Test
+    fun RequeteTrouve_TC5(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertThrows<IllegalArgumentException> {
+            client.requeteTrouve(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 25)
+        }
+    }
+
+    @Test
+    fun RequeteTrouve_TC6(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        client.requeteGrilleJoueur(idPartie, 600970250)
+        client.requeteGrilleJoueur(idPartie, 1323451152)
+        client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
+        client.requeteChoixPersonnage(idPartie, 1323451152, "845f7889177389813e718a6416120276", 2, 2)
+        client.requetePoserQuestion(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
+        client.requeteDonnerReponse(idPartie, 1323451152, "845f7889177389813e718a6416120276", "oui")
+        assert(!client.requeteTrouve(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1))
+    }
+
+    @Test
+    fun RequeteTrouve_TC7(){
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
+        client.requeteGrilleJoueur(idPartie, 600970250)
+        client.requeteGrilleJoueur(idPartie, 1323451152)
+        client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
+        client.requeteChoixPersonnage(idPartie, 1323451152, "845f7889177389813e718a6416120276", 2, 2)
+        client.requetePoserQuestion(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
+        client.requeteDonnerReponse(idPartie, 1323451152, "845f7889177389813e718a6416120276", "oui")
+        assert(client.requeteTrouve(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 2, 2))
+    }
 }
