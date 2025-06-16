@@ -10,8 +10,7 @@ import info.but1.sae2025.exceptions.QuiEstCeException
 class JoueurV2(
     val nom: String,
     val prenom: String,
-    val idJoueur: IdentificationJoueur,
-    val serveur: QuiEstCeClient
+    val idJoueur: IdentificationJoueur
 ) {
 
 }

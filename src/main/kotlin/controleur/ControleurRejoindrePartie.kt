@@ -25,6 +25,9 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
     }
 
     override fun handle(event : ActionEvent){
+        val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
+        model.idPartie = model.server.requeteCreationPartie(idJoueur,model.joueur?.idJoueur?.cle.toString())
+        print(model.idPartie)
         primaryStage.scene = nouvScene
     }
 }

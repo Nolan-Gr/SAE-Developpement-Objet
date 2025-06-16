@@ -16,6 +16,8 @@ class ControleurBindingAccueil(vue : AccueilVue, model : ModelePartie) {
     }
 
     fun BindModelVue(){
+        val textnom = vue.nomField.textProperty()
+        val textprenom = vue.prenomField.textProperty()
 
     }
 }
