@@ -24,7 +24,8 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene
         val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
         try{
             model.idPartie = model.server.requeteCreationPartie(idJoueur,model.joueur?.idJoueur?.cle.toString())
-            print(model.idPartie)
+            println(model.idPartie)
+            print(idJoueur)
         } catch(e : IllegalArgumentException) {
             print("créer un joueur")
         }
