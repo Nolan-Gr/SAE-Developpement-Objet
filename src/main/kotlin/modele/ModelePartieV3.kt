@@ -12,6 +12,7 @@ import modele.Joueur
 class ModelePartieV3(
     val server : QuiEstCeClient
 ) {
+    //la val joueur est temporaire elle est nécessaire pour ne pas avoir d'erreurs
     private val joueur : JoueurV2
     val idPartie : Int
     val grillePersonnage : GrillePersonnageV2
@@ -22,23 +23,24 @@ class ModelePartieV3(
         idPartie = server.requeteCreationPartie(joueur.idJoueur.id,joueur.idJoueur.cle)
         grillePersonnage = GrillePersonnageV2(server.requeteGrilleJoueur(idPartie,joueur.idJoueur.id),server)
     }
-    fun poserQuestion(joueur : Joueur,question : Question) : Reponse {
-        return Reponse()
+
+    fun donnerReponse(joueur: JoueurV2, reponse: Reponse) : Reponse {
+        server.requeteDonnerReponse(idPartie,joueur.idJoueur.id,joueur.idJoueur.cle,reponse.getReponseTexte())
+        return reponse
     }
 
-    fun devinePersonnage(joueur :  Joueur,nom : String) : Boolean {
-        return true
+    fun poserQuestion(joueur : JoueurV2,question : Question) {
+        server.requetePoserQuestion(idPartie, joueur.idJoueur.id,joueur.idJoueur.cle,question.getTexte())
     }
 
-    fun getPersonnageVisibles() : List<Personnage> {
-        return listOf(Personnage("","",""))
-    }
-
-    fun changerTour() {
-
+    fun devinePersonnage(joueur :  JoueurV2,nom : String) : Boolean {
+        return server.requeteTrouve(idPartie,joueur.idJoueur.id,joueur.idJoueur.cle,0,0)
     }
 
     fun estTerminee() : Boolean {
-        return true
+        if (idPartie in server.requeteListePartiesTerminees()){
+            return true
+        }
+        return false
     }
 }
