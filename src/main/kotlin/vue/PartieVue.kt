@@ -1,3 +1,5 @@
+package vue
+
 import javafx.application.Application
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
@@ -19,13 +21,13 @@ import kotlin.random.Random
 
 class PartieVue : HBox(){
 
-    private val sendButton = Button("Envoyer")
+    val sendButton = Button("Envoyer")
     private val yesButton = Button("Oui")
     private val noButton = Button("Non")
     private val guessButton = Button("Devinez personnage")
     private val historyButton = Button("Voir historique")
 
-    private val questionField = TextField()
+    val questionField = TextField()
     private val questionBox = TextField()
 
     // Dossier contenant les images des personnages
