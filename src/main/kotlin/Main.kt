@@ -7,16 +7,18 @@ import javafx.stage.Stage
 import modele.ModelePartie
 import vue.AccueilVue
 import vue.ChargementVue
-import vue.FinPartieVue
-import kotlin.random.Random
 
 val dimensionx = 800.0
 val dimensiony = 600.0
 
 class MainQuiEstCe: Application() {
     override fun start(primaryStage: Stage) {
-
-        val model = ModelePartie()
+        println("Hello, World!")
+        var client: QuiEstCeClient
+        client = QuiEstCeClient("172.26.69.145", 8080)
+        // configuration à modifier bien entendu
+        client.requeteEssai()
+        val model = ModelePartie(client)
         val accueilVue = AccueilVue()
         val sceneaccueil = Scene(accueilVue, dimensionx, dimensiony)
         val chargementVue = ChargementVue()
@@ -35,10 +37,5 @@ class MainQuiEstCe: Application() {
 }
 
 fun main() {
-    println("Hello, World!")
-    var client: QuiEstCeClient
-    client = QuiEstCeClient("172.26.69.145", 8080)
-    // configuration à modifier bien entendu
-    client.requeteEssai()
     Application.launch(MainQuiEstCe()::class.java)
 }
