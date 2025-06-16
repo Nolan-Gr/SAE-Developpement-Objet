@@ -1,0 +1,34 @@
+package modele
+
+class PersonnageV2(
+    private var nom: String,
+    private var prenom: String,
+    private var photoUrl: String,
+) {
+
+    // Getters pour accéder aux propriétés privées si nécessaire
+    fun getNom(): String = nom
+    fun getPrenom(): String = prenom
+    fun getPhotoUrl(): String = photoUrl
+
+    fun setNom(nouveauNom: String) {
+        nom = nouveauNom
+    }
+
+    fun setPrenom(nouveauPrenom: String) {
+        prenom = nouveauPrenom
+    }
+
+    fun setPhotoUrl(nouvelleUrl: String) {
+        photoUrl = nouvelleUrl
+    }
+
+    override fun toString(): String {
+        return "Personnage(nom='$nom', prenom='$prenom', photoUrl='$photoUrl')"
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (other !is PersonnageV2) return false
+        return nom == other.nom && prenom == other.prenom && photoUrl == other.photoUrl
+    }
+}
