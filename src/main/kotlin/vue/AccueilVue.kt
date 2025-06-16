@@ -16,67 +16,134 @@ import javafx.stage.Stage
 class AccueilVue : BorderPane(){
 
     // Déclaration des boutons comme propriétés de classe
-    val connexionBtn = Button("Créer joueur")
-    val creerPartieBtn = Button("Créer une partie")
-    val rejoindrePartieBtn = Button("Rejoindre une partie")
-    val listeJoueursBtn = Button("Liste des joueurs") // Nouveau bouton
+    val connexionBtn = Button("🎮 Créer joueur")
+    val creerPartieBtn = Button("🎯 Créer une partie")
+    val rejoindrePartieBtn = Button("🚀 Rejoindre une partie")
+    val listeJoueursBtn = Button("👥 Liste des joueurs")
     val gameIdField = TextField()
     val nomField = TextField()
     val prenomField = TextField()
 
     init{
-        this.style = "-fx-background-color: #f5f5f5;"
+        // Arrière-plan principal avec gradient
+        this.style = """
+            -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 10);
+        """
+
         val topSection = createTopSection()
-        val leftSection = createJoinableGamesSection()
-        val rightSection = createGameActionsSection()
+        val centerContainer = createCenterContainer()
 
         this.top = topSection
-
-        val bottomContainer = HBox(20.0)
-        bottomContainer.padding = Insets(20.0)
-        bottomContainer.alignment = Pos.TOP_CENTER
-
-        leftSection.prefHeight = 350.0
-        rightSection.prefHeight = 350.0
-        leftSection.prefWidth = 400.0
-        rightSection.prefWidth = 400.0
-
-        bottomContainer.children.addAll(leftSection, rightSection)
-        this.center = bottomContainer
+        this.center = centerContainer
     }
 
     private fun createTopSection(): VBox {
-        val container = VBox(20.0)
+        val container = VBox(25.0)
         container.alignment = Pos.CENTER
-        container.padding = Insets(40.0, 20.0, 20.0, 20.0)
+        container.padding = Insets(50.0, 20.0, 30.0, 20.0)
 
-        val title = Label("Qui est-ce ?")
-        title.font = Font.font("Arial", FontWeight.BOLD, 48.0)
-        title.textFill = Color.BLACK
+        // Titre principal avec effet de texte
+        val title = Label("🎭 Qui est-ce ?")
+        title.style = """
+            -fx-font-size: 52px;
+            -fx-font-weight: bold;
+            -fx-text-fill: black;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 4, 0, 3, 3);
+        """
 
-        val subtitle = Label("Trouve le personnage !")
-        subtitle.font = Font.font("Arial", FontWeight.NORMAL, 18.0)
-        subtitle.textFill = Color.GRAY
+        val subtitle = Label("Trouve le personnage mystère et remporte la victoire !")
+        subtitle.style = """
+            -fx-font-size: 18px;
+            -fx-text-fill: black;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
+        """
 
-        val characterSelection = VBox(10.0)
-        characterSelection.alignment = Pos.CENTER
+        // Container pour les champs de saisie avec effet glassmorphism
+        val inputContainer = VBox(20.0)
+        inputContainer.alignment = Pos.CENTER
+        inputContainer.padding = Insets(30.0, 40.0, 30.0, 40.0)
+        inputContainer.style = """
+            -fx-background-color: rgba(255, 255, 255, 0.15);
+            -fx-background-radius: 25;
+            -fx-border-color: rgba(255, 255, 255, 0.2);
+            -fx-border-radius: 25;
+            -fx-border-width: 1;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);
+        """
 
-        val buttonContainer = HBox(10.0)
+        val inputTitle = Label("✨ Informations du joueur")
+        inputTitle.style = """
+            -fx-font-size: 18px;
+            -fx-font-weight: bold;
+            -fx-text-fill: black;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
+        """
+
+        val textFieldContainer = HBox(15.0)
+        textFieldContainer.alignment = Pos.CENTER
+
+        // Stylisation des champs de texte
+        nomField.prefWidth = 200.0
+        nomField.prefHeight = 45.0
+        nomField.promptText = "📝 Nom"
+        nomField.style = """
+            -fx-background-color: rgba(255, 255, 255, 0.9);
+            -fx-background-radius: 25;
+            -fx-border-radius: 25;
+            -fx-font-size: 14px;
+            -fx-padding: 0 20 0 20;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 3);
+            -fx-border-color: transparent;
+        """
+
+        prenomField.prefWidth = 200.0
+        prenomField.prefHeight = 45.0
+        prenomField.promptText = "✍️ Prénom"
+        prenomField.style = """
+            -fx-background-color: rgba(255, 255, 255, 0.9);
+            -fx-background-radius: 25;
+            -fx-border-radius: 25;
+            -fx-font-size: 14px;
+            -fx-padding: 0 20 0 20;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 3);
+            -fx-border-color: transparent;
+        """
+        textFieldContainer.children.addAll(nomField, prenomField)
+
+        val buttonContainer = HBox(15.0)
         buttonContainer.alignment = Pos.CENTER
 
-        // Configuration des boutons déclarés comme propriétés
+        // Stylisation des boutons principaux
+        connexionBtn.prefWidth = 180.0
+        connexionBtn.prefHeight = 45.0
+        connexionBtn.style = """
+            -fx-background-color: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            -fx-text-fill: black;
+            -fx-background-radius: 25;
+            -fx-font-size: 13px;
+            -fx-font-weight: bold;
+            -fx-cursor: hand;
+            -fx-effect: dropshadow(gaussian, rgba(255,107,107,0.4), 8, 0, 0, 3);
+        """
 
-        connexionBtn.prefWidth = 150.0
-        connexionBtn.prefHeight = 40.0
-        connexionBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 12px;"
+        listeJoueursBtn.prefWidth = 180.0
+        listeJoueursBtn.prefHeight = 45.0
+        listeJoueursBtn.style = """
+            -fx-background-color: linear-gradient(45deg, #4ECDC4, #44A08D);
+            -fx-text-fill: black;
+            -fx-background-radius: 25;
+            -fx-font-size: 13px;
+            -fx-font-weight: bold;
+            -fx-cursor: hand;
+            -fx-effect: dropshadow(gaussian, rgba(78,205,196,0.4), 8, 0, 0, 3);
+        """
 
-        // Configuration du nouveau bouton liste des joueurs
-        listeJoueursBtn.prefWidth = 150.0
-        listeJoueursBtn.prefHeight = 40.0
-        listeJoueursBtn.style = "-fx-background-color: #2196F3; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 12px;"
+        // Effets hover
+        setupButtonHoverEffects(connexionBtn)
+        setupButtonHoverEffects(listeJoueursBtn)
 
         // Ajout des événements
-
         connexionBtn.setOnAction {
             showAlert("Connexion", "Fonctionnalité de connexion à implémenter")
         }
@@ -86,115 +153,235 @@ class AccueilVue : BorderPane(){
         }
 
         buttonContainer.children.addAll(connexionBtn, listeJoueursBtn)
+        inputContainer.children.addAll(inputTitle, textFieldContainer, buttonContainer)
 
-        val textFieldContainer = HBox(10.0)
-        textFieldContainer.alignment = Pos.CENTER
+        container.children.addAll(title, subtitle, inputContainer)
+        return container
+    }
 
-        nomField.prefWidth = 200.0
-        nomField.prefHeight = 40.0
-        nomField.promptText = "Nom"
-        nomField.style = "-fx-background-color: #d3d3d3; -fx-background-radius: 20; -fx-font-size: 14px;"
+    private fun createCenterContainer(): HBox {
+        val container = HBox(30.0)
+        container.padding = Insets(20.0, 40.0, 40.0, 40.0)
+        container.alignment = Pos.TOP_CENTER
 
-        prenomField.prefWidth = 200.0
-        prenomField.prefHeight = 40.0
-        prenomField.promptText = "Prenom"
-        prenomField.style = "-fx-background-color: #d3d3d3; -fx-background-radius: 20; -fx-font-size: 14px;"
+        val leftSection = createJoinableGamesSection()
+        val rightSection = createGameActionsSection()
 
-        textFieldContainer.children.addAll(nomField, prenomField)
+        leftSection.prefHeight = 400.0
+        rightSection.prefHeight = 400.0
+        leftSection.prefWidth = 450.0
+        rightSection.prefWidth = 450.0
 
-        characterSelection.children.addAll(textFieldContainer,buttonContainer)
-
-        container.children.addAll(title, subtitle, characterSelection)
+        container.children.addAll(leftSection, rightSection)
         return container
     }
 
     private fun createJoinableGamesSection(): VBox {
-        val container = VBox(15.0)
-        container.prefWidth = 400.0
+        val container = VBox(20.0)
         container.alignment = Pos.CENTER
-        container.prefHeight = 350.0
 
-        val gamesContainer = VBox(10.0)
-        gamesContainer.style = "-fx-border-color: black; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-color: white; -fx-background-radius: 10;"
-        gamesContainer.padding = Insets(15.0)
+        // Container principal avec glassmorphism
+        val gamesContainer = VBox(20.0)
+        gamesContainer.style = """
+            -fx-background-color: rgba(255, 255, 255, 0.15);
+            -fx-background-radius: 25;
+            -fx-border-color: rgba(255, 255, 255, 0.2);
+            -fx-border-radius: 25;
+            -fx-border-width: 1;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);
+        """
+        gamesContainer.padding = Insets(25.0)
         gamesContainer.alignment = Pos.CENTER
 
-        val title = Label("Partie joignables")
-        title.font = Font.font("Arial", FontWeight.BOLD, 20.0)
-        title.textFill = Color.BLACK
+        val title = Label("🎮 Parties disponibles")
+        title.style = """
+            -fx-font-size: 22px;
+            -fx-font-weight: bold;
+            -fx-text-fill: black;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
+        """
 
         val parties = listOf(
-            GameInfo("Partie n°43", "1/2 Joueurs", "Pseudo"),
-            GameInfo("Partie n°75", "1/2 Joueurs", "Pseudo"),
-            GameInfo("Partie n°173", "2/2 Joueurs", "Pseudo"),
-            GameInfo("Partie n°215", "1/2 Joueurs", "Pseudo")
+            GameInfo("Partie n°43", "1/2 Joueurs", "Alice"),
+            GameInfo("Partie n°75", "1/2 Joueurs", "Bob"),
+            GameInfo("Partie n°173", "2/2 Joueurs", "Charlie"),
+            GameInfo("Partie n°215", "1/2 Joueurs", "Diana")
         )
 
-        gamesContainer.children.add(title)
+        val gamesScrollPane = ScrollPane()
+        val gamesListContainer = VBox(12.0)
+        gamesListContainer.padding = Insets(10.0)
 
-        parties.forEach { partie ->
-            val gameRow = createGameRow(partie)
-            gamesContainer.children.add(gameRow)
+        parties.forEachIndexed { index, partie ->
+            val gameRow = createModernGameRow(partie, index)
+            gamesListContainer.children.add(gameRow)
         }
 
+        gamesScrollPane.content = gamesListContainer
+        gamesScrollPane.prefHeight = 280.0
+        gamesScrollPane.style = """
+            -fx-background-color: transparent;
+            -fx-background: transparent;
+            -fx-border-color: transparent;
+        """
+        gamesScrollPane.hbarPolicy = ScrollPane.ScrollBarPolicy.NEVER
+        gamesScrollPane.vbarPolicy = ScrollPane.ScrollBarPolicy.AS_NEEDED
+        gamesScrollPane.isFitToWidth = true
+
+        gamesContainer.children.addAll(title, gamesScrollPane)
         container.children.add(gamesContainer)
         return container
     }
 
-    private fun createGameRow(game: GameInfo): HBox {
-        val row = HBox(15.0)
-        row.alignment = Pos.CENTER_LEFT
-        row.padding = Insets(8.0)
+    private fun createModernGameRow(game: GameInfo, index: Int): VBox {
+        val card = VBox(15.0)
+        card.alignment = Pos.CENTER
+        card.padding = Insets(20.0)
 
-        val gameInfo = VBox(2.0)
+        // Couleurs alternées avec transparence
+        val bgColor = if (index % 2 == 0) "rgba(255, 255, 255, 0.2)" else "rgba(255, 255, 255, 0.15)"
+
+        card.style = """
+            -fx-background-color: $bgColor;
+            -fx-background-radius: 15;
+            -fx-border-color: rgba(255, 255, 255, 0.3);
+            -fx-border-radius: 15;
+            -fx-border-width: 1;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);
+        """
+
+        val topRow = HBox(15.0)
+        topRow.alignment = Pos.CENTER_LEFT
+
+        val gameInfo = VBox(5.0)
         val gameName = Label(game.name)
-        gameName.font = Font.font("Arial", FontWeight.BOLD, 14.0)
-        val playerCount = Label(game.playerCount)
-        playerCount.font = Font.font("Arial", FontWeight.NORMAL, 12.0)
-        playerCount.textFill = Color.GRAY
+        gameName.style = """
+            -fx-font-size: 16px;
+            -fx-font-weight: bold;
+            -fx-text-fill: black;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 1, 0, 1, 1);
+        """
+
+        val playerCount = Label("👥 ${game.playerCount}")
+        playerCount.style = """
+            -fx-font-size: 12px;
+            -fx-text-fill: black;
+        """
+
         gameInfo.children.addAll(gameName, playerCount)
 
-        // Création d'un bouton local pour chaque partie (c'est acceptable ici car chaque partie a son propre bouton)
-        val joinButton = Button("REJOINDRE PARTIE")
-        joinButton.prefWidth = 150.0
-        joinButton.prefHeight = 30.0
-        joinButton.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 15; -fx-font-weight: bold; -fx-font-size: 10px;"
+        val creator = Label("Créé par \"${game.creator}\"")
+        creator.style = """
+            -fx-font-size: 11px;
+            -fx-text-fill: black;
+        """
+
+        topRow.children.addAll(gameInfo, creator)
+        val spacer = Region()
+        HBox.setHgrow(spacer, Priority.ALWAYS)
+        topRow.children.add(1, spacer)
+
+        val joinButton = Button("🚀 REJOINDRE")
+        joinButton.prefWidth = 350.0
+        joinButton.prefHeight = 35.0
+        joinButton.style = """
+            -fx-background-color: linear-gradient(45deg, #FC466B, #3F5EFB);
+            -fx-text-fill: black;
+            -fx-background-radius: 20;
+            -fx-font-weight: bold;
+            -fx-font-size: 12px;
+            -fx-cursor: hand;
+            -fx-effect: dropshadow(gaussian, rgba(252,70,107,0.4), 6, 0, 0, 2);
+        """
+
+        setupButtonHoverEffects(joinButton)
 
         joinButton.setOnAction {
             showAlert("Rejoindre partie", "Rejoindre ${game.name} créée par ${game.creator}")
         }
 
-        val creator = Label("Créé par\n\"${game.creator}\"")
-        creator.font = Font.font("Arial", FontWeight.NORMAL, 10.0)
-        creator.textFill = Color.GRAY
-        creator.alignment = Pos.CENTER
+        card.children.addAll(topRow, joinButton)
 
-        row.children.addAll(gameInfo, joinButton, creator)
-        HBox.setHgrow(gameInfo, Priority.ALWAYS)
+        // Effet hover sur la carte
+        card.setOnMouseEntered {
+            card.style = card.style.replace(bgColor, "rgba(255, 255, 255, 0.25)")
+        }
+        card.setOnMouseExited {
+            card.style = card.style.replace("rgba(255, 255, 255, 0.25)", bgColor)
+        }
 
-        return row
+        return card
     }
 
     private fun createGameActionsSection(): VBox {
         val container = VBox(20.0)
-        container.prefWidth = 400.0
         container.alignment = Pos.CENTER
-        container.prefHeight = 350.0
 
-        // Configuration des boutons déclarés comme propriétés
-        creerPartieBtn.prefWidth = 350.0
-        creerPartieBtn.prefHeight = 50.0
-        creerPartieBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
+        // Container principal avec glassmorphism
+        val actionsContainer = VBox(25.0)
+        actionsContainer.style = """
+            -fx-background-color: rgba(255, 255, 255, 0.15);
+            -fx-background-radius: 25;
+            -fx-border-color: rgba(255, 255, 255, 0.2);
+            -fx-border-radius: 25;
+            -fx-border-width: 1;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);
+        """
+        actionsContainer.padding = Insets(30.0)
+        actionsContainer.alignment = Pos.CENTER
 
-        gameIdField.promptText = "ID de la partie"
-        gameIdField.prefWidth = 350.0
-        gameIdField.prefHeight = 40.0
-        gameIdField.style = "-fx-background-color: #d3d3d3; -fx-background-radius: 20; -fx-font-size: 14px;"
-        gameIdField.alignment = Pos.CENTER
+        val title = Label("⚡ Actions de jeu")
+        title.style = """
+            -fx-font-size: 22px;
+            -fx-font-weight: bold;
+            -fx-text-fill: black;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
+        """
 
-        rejoindrePartieBtn.prefWidth = 350.0
-        rejoindrePartieBtn.prefHeight = 50.0
-        rejoindrePartieBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
+        // Stylisation du bouton créer partie
+        creerPartieBtn.prefWidth = 380.0
+        creerPartieBtn.prefHeight = 55.0
+        creerPartieBtn.style = """
+            -fx-background-color: linear-gradient(45deg, #11998e, #38ef7d);
+            -fx-text-fill: black;
+            -fx-background-radius: 28;
+            -fx-font-size: 16px;
+            -fx-font-weight: bold;
+            -fx-cursor: hand;
+            -fx-effect: dropshadow(gaussian, rgba(17,153,142,0.4), 10, 0, 0, 4);
+        """
+
+        // Stylisation du champ ID
+        gameIdField.promptText = "🔢 ID de la partie"
+        gameIdField.prefWidth = 380.0
+        gameIdField.prefHeight = 50.0
+        gameIdField.style = """
+            -fx-background-color: rgba(255, 255, 255, 0.9);
+            -fx-background-radius: 25;
+            -fx-border-radius: 25;
+            -fx-font-size: 16px;
+            -fx-padding: 0 25 0 25;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 3);
+            -fx-border-color: transparent;
+            -fx-alignment: center;
+        """
+
+        // Stylisation du bouton rejoindre
+        rejoindrePartieBtn.prefWidth = 380.0
+        rejoindrePartieBtn.prefHeight = 55.0
+        rejoindrePartieBtn.style = """
+            -fx-background-color: linear-gradient(45deg, #667eea, #764ba2);
+            -fx-text-fill: black;
+            -fx-background-radius: 28;
+            -fx-font-size: 16px;
+            -fx-font-weight: bold;
+            -fx-cursor: hand;
+            -fx-effect: dropshadow(gaussian, rgba(102,126,234,0.4), 10, 0, 0, 4);
+        """
+
+        // Effets hover
+        setupButtonHoverEffects(creerPartieBtn)
+        setupButtonHoverEffects(rejoindrePartieBtn)
 
         // Ajout des événements
         creerPartieBtn.setOnAction {
@@ -210,8 +397,18 @@ class AccueilVue : BorderPane(){
             }
         }
 
-        container.children.addAll(creerPartieBtn, gameIdField, rejoindrePartieBtn)
+        actionsContainer.children.addAll(title, creerPartieBtn, gameIdField, rejoindrePartieBtn)
+        container.children.add(actionsContainer)
         return container
+    }
+
+    private fun setupButtonHoverEffects(button: Button) {
+        button.setOnMouseEntered {
+            button.style = button.style + "-fx-scale-x: 1.05; -fx-scale-y: 1.05;"
+        }
+        button.setOnMouseExited {
+            button.style = button.style.replace("-fx-scale-x: 1.05; -fx-scale-y: 1.05;", "")
+        }
     }
 
     private fun showAlert(title: String, message: String) {
@@ -219,6 +416,14 @@ class AccueilVue : BorderPane(){
         alert.title = title
         alert.headerText = null
         alert.contentText = message
+
+        // Stylisation de l'alerte pour rester cohérent
+        val dialogPane = alert.dialogPane
+        dialogPane.style = """
+            -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -fx-text-fill: white;
+        """
+
         alert.showAndWait()
     }
 
