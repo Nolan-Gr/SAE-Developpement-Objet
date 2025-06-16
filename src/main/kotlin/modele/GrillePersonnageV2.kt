@@ -2,8 +2,8 @@ package modele
 
 import javafx.scene.image.Image
 import java.io.File
-import kotlin.random.Random
 import java.net.URLEncoder
+import kotlin.random.Random
 
 class GrillePersonnageV2 {
     private val grille: MutableList<MutableList<PersonnageV2>> = mutableListOf()

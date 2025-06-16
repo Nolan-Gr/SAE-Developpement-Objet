@@ -11,7 +11,7 @@ class ModelePartie(
     //la val joueur est temporaire elle est nécessaire pour ne pas avoir d'erreurs
     var joueur : JoueurV2? = null
     var idPartie : Int = null ?: 0
-    var grillePersonnage : GrillePersonnageV2 = GrillePersonnageV2()
+    var grillePersonnage : GrillePersonnageV2? = null
     var historiqueQuestion : List<String> = listOf()
 
     fun donnerReponse(joueur: JoueurV2, reponse: String) : String {
