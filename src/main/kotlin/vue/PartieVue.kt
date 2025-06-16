@@ -7,6 +7,7 @@ import javafx.scene.control.TextField
 import javafx.scene.image.ImageView
 import javafx.scene.layout.*
 import modele.GrillePersonnageV2
+import javafx.scene.control.Label
 
 class PartieVue : HBox() {
 
@@ -51,7 +52,9 @@ class PartieVue : HBox() {
                     val imageView = ImageView(personnage.image)
                     imageView.fitWidth = 100.0
                     imageView.fitHeight = 100.0
-                    gridPane.add(imageView, j, i)
+                    val container = VBox()
+                    container.children.addAll(imageView, Label(personnage.prenom), Label(personnage.nom))
+                    gridPane.add(container, j, i)
                 }
             }
         }

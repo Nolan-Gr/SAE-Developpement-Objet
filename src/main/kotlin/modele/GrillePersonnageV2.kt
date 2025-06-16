@@ -3,6 +3,7 @@ package modele
 import javafx.scene.image.Image
 import java.io.File
 import kotlin.random.Random
+import java.net.URLEncoder
 
 class GrillePersonnageV2 {
     private val grille: MutableList<MutableList<PersonnageV2>> = mutableListOf()
@@ -41,7 +42,7 @@ class GrillePersonnageV2 {
                     if (!usedEntries.contains(randomEntry)) {
                         val (nom, prenom, imagePath) = randomEntry
                         try {
-                            val image = Image(File("resources/but1/$imagePath").toURI().toString())
+                            val image = Image("http://172.26.69.145:8080/resources/but1/${URLEncoder.encode(imagePath, "UTF-8")}")
                             grille[i].add(PersonnageV2(nom, prenom, image))
                             usedEntries.add(randomEntry)
                         } catch (e: Exception) {
