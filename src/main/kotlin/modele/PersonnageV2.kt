@@ -1,5 +1,7 @@
 package modele
 
+import java.net.URLEncoder
+
 class PersonnageV2(
     private var nom: String,
     private var prenom: String,
@@ -9,7 +11,7 @@ class PersonnageV2(
     // Getters pour accéder aux propriétés privées si nécessaire
     fun getNom(): String = nom
     fun getPrenom(): String = prenom
-    fun getPhotoUrl(): String = photoUrl
+    fun getPhotoUrl(): String = URLEncoder.encode(photoUrl, "UTF-8")
 
     fun setNom(nouveauNom: String) {
         nom = nouveauNom
