@@ -26,11 +26,4 @@ class ModelePartie(
     fun devinePersonnage(joueur :  JoueurV2,nom : String) : Boolean {
         return server.requeteTrouve(idPartie,joueur.idJoueur.id,joueur.idJoueur.cle,0,0)
     }
-
-    fun estTerminee() : Boolean {
-        if (idPartie in server.requeteListePartiesTerminees()){
-            return true
-        }
-        return false
-    }
 }

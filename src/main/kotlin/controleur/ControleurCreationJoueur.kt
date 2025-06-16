@@ -21,6 +21,5 @@ class ControleurCreationJoueur(vue : AccueilVue, model : ModelePartie) : EventHa
         val nom = vue.nomField.text
         val prenom = vue.prenomField.text
         model.joueur = JoueurV2(nom,prenom,model.server.requeteCreationJoueur(nom,prenom))
-        print(model.joueur)
     }
 }
