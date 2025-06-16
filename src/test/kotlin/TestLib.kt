@@ -322,13 +322,13 @@ class TestLib {
 
     @Test
     fun RequeteGrilleJoueur_TC1() {
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalArgumentException> { // idPartie est négative
             client.requeteGrilleJoueur(-1, 600970250)
         }
     }
 
     @Test
-    fun RequeteGrilleJoueur_TC2() {
+    fun RequeteGrilleJoueur_TC2() { // idJoueur est négative
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requeteGrilleJoueur(idPartie, -1)
@@ -336,7 +336,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteGrilleJoueur_TC3() {
+    fun RequeteGrilleJoueur_TC3() { // l'idJoueur n'existe pas sur le serveur
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<QuiEstCeException> {
             client.requeteGrilleJoueur(idPartie, 1111111)
@@ -344,13 +344,13 @@ class TestLib {
     }
 
     @Test
-    fun RequeteGrilleJoueur_TC4() {
+    fun RequeteGrilleJoueur_TC4() { // Test correct (qui ne renvoi par rien) avec l'id du joueur 1
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertNotNull(client.requeteGrilleJoueur(idPartie, 600970250))
     }
 
     @Test
-    fun RequeteGrilleJoueur_TC5() {
+    fun RequeteGrilleJoueur_TC5() { // Test correct (qui ne renvoi par rien) avec l'id du joueur 2
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertNotNull(client.requeteGrilleJoueur(idPartie, 1323451152))
@@ -360,12 +360,12 @@ class TestLib {
     //-----------TEST SUR LA REQUETE JOUEURS-----------
 
     @Test
-    fun RequeteJoueurs_TC1() {
+    fun RequeteJoueurs_TC1() { // Test correct (qui ne renvoi par rien)
         assertNotNull(client.requeteJoueurs())
     }
 
     @Test
-    fun RequeteJoueurs_TC2() {
+    fun RequeteJoueurs_TC2() { // Test correct (qui ne renvoi pas une liste vide)
         assert(client.requeteJoueurs().isNotEmpty())
     }
 
@@ -373,12 +373,12 @@ class TestLib {
     //-----------TEST SUR LA LISTE PARTIES-----------
 
     @Test
-    fun RequeteListeParties_TC1() {
+    fun RequeteListeParties_TC1() { // Test correct (qui ne renvoi par rien)
         assertNotNull(client.requeteListeParties())
     }
 
     @Test
-    fun RequeteListeParties_TC2() {
+    fun RequeteListeParties_TC2() { // Test correct (qui ne renvoi pas une liste vide)
         assert(client.requeteListeParties().isNotEmpty())
     }
 
@@ -386,17 +386,17 @@ class TestLib {
     //-----------TEST SUR LA LISTE PARTIES CREES-----------
 
     @Test
-    fun RequeteListePartiesTerminees_TC1() {
+    fun RequeteListePartiesTerminees_TC1() { // Test correct (qui ne renvoi pas rien)
         assertNotNull(client.requeteListePartiesTerminees())
     }
 
     @Test
-    fun RequeteListePartiesTerminees_TC2() {
+    fun RequeteListePartiesTerminees_TC2() { // Test correct (qui ne renvoi pas une liste vide)
         assert(client.requeteListePartiesTerminees().isNotEmpty())
     }
 
     @Test
-    fun RequeteListePartiesTerminees_TC3() {
+    fun RequeteListePartiesTerminees_TC3() { // il y a moins de parties terminées que de parties créées et en attente d'être rejointes
         assert(client.requeteListePartiesTerminees().size < client.requeteListeParties().size)
     }
 
@@ -404,17 +404,17 @@ class TestLib {
     //-----------TEST SUR LA LISTE PARTIES CREES-----------
 
     @Test
-    fun RequeteListePartiesCrees_TC1() {
+    fun RequeteListePartiesCrees_TC1() { // Test correct (qui ne renvoi pas rien)
         assertNotNull(client.requeteListePartiesCreees())
     }
 
     @Test
-    fun RequeteListePartiesCrees_TC2() {
+    fun RequeteListePartiesCrees_TC2() { // Test correct (qui ne renvoi pas une liste vide)
         assert(client.requeteListePartiesCreees().isNotEmpty())
     }
 
     @Test
-    fun RequeteListePartiesCrees_TC3() {
+    fun RequeteListePartiesCrees_TC3() { // il y a moins de parties créées et en attente d'être rejointes, que de parties totales
         assert(client.requeteListePartiesCreees().size < client.requeteListeParties().size)
     }
 
@@ -422,7 +422,7 @@ class TestLib {
     //-----------TEST SUR LA REQUETE DONNER REPONSE-----------
 
     @Test
-    fun RequeteDonnerReponse_TC1() {
+    fun RequeteDonnerReponse_TC1() { // cleJoueur incorrecte
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requeteDonnerReponse(idPartie, 600970250, "j".repeat(31), "oui")
@@ -430,7 +430,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteDonnerReponse_TC2() {
+    fun RequeteDonnerReponse_TC2() { // idJoueur est négative
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requeteDonnerReponse(idPartie, -1, "d88bc12e4e6c92c1bc3830fafffb6a61", "oui")
@@ -438,14 +438,14 @@ class TestLib {
     }
 
     @Test
-    fun RequeteDonnerReponse_TC3() {
+    fun RequeteDonnerReponse_TC3() { // idPartie est négative
         assertThrows<IllegalArgumentException> {
             client.requeteDonnerReponse(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "oui")
         }
     }
 
     @Test
-    fun RequeteDonnerReponse_TC4() {
+    fun RequeteDonnerReponse_TC4() { // QuiEstCeException car l'état de la partie n'est pas bon
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<QuiEstCeException> {
             client.requeteDonnerReponse(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "oui")
@@ -453,7 +453,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteDonnerReponse_TC5() {
+    fun RequeteDonnerReponse_TC5() { // reponse n'est pas "oui" ou "non"
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requeteDonnerReponse(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "reponse")
@@ -461,7 +461,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteDonnerReponse_TC6() {
+    fun RequeteDonnerReponse_TC6() { // Test correct (ne renvoi pas rien)
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         client.requeteGrilleJoueur(idPartie, 600970250)
@@ -476,7 +476,7 @@ class TestLib {
     //-----------TEST SUR LA REQUETE POSER QUESTION-----------
 
     @Test
-    fun RequetePoserQuestion_TC1() {
+    fun RequetePoserQuestion_TC1() { // cleJoueur incorrecte
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requetePoserQuestion(idPartie, 600970250, "j".repeat(31), "question")
@@ -484,7 +484,7 @@ class TestLib {
     }
 
     @Test
-    fun RequetePoserQuestion_TC2() {
+    fun RequetePoserQuestion_TC2() { // idJoueur est négative
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requetePoserQuestion(idPartie, -1, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
@@ -492,14 +492,14 @@ class TestLib {
     }
 
     @Test
-    fun RequetePoserQuestion_TC3() {
+    fun RequetePoserQuestion_TC3() { // idPartie est négative
         assertThrows<IllegalArgumentException> {
             client.requetePoserQuestion(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
         }
     }
 
     @Test
-    fun RequetePoserQuestion_TC4() {
+    fun RequetePoserQuestion_TC4() { // QuiEstCeException car l'état de la partie n'est pas bon
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<QuiEstCeException> {
             client.requetePoserQuestion(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", "question")
@@ -507,7 +507,7 @@ class TestLib {
     }
 
     @Test
-    fun RequetePoserQuestion_TC5() {
+    fun RequetePoserQuestion_TC5() { // Test correct (ne renvoi pas rien)
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         client.requeteGrilleJoueur(idPartie, 600970250)
@@ -521,7 +521,7 @@ class TestLib {
     //-----------TEST SUR LA REQUETE CHERCHER ENCORE-----------
 
     @Test
-    fun RequeteChercherEncore_TC1() {
+    fun RequeteChercherEncore_TC1() { // cleJoueur incorrecte
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -530,7 +530,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChercherEncore_TC2() {
+    fun RequeteChercherEncore_TC2() { // idPartie négative
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -539,7 +539,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChercherEncore_TC3() {
+    fun RequeteChercherEncore_TC3() { // idJoueur négative
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -548,7 +548,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChercherEncore_TC4() {
+    fun RequeteChercherEncore_TC4() { // QuiEstCeException car l'état de la partie n'est pas bon
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<QuiEstCeException> {
@@ -557,7 +557,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChercherEncore_TC5() {
+    fun RequeteChercherEncore_TC5() { // test correct (qui ne renvoi pas rien)
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         client.requeteGrilleJoueur(idPartie, 600970250)
@@ -573,14 +573,14 @@ class TestLib {
     //-----------TEST SUR LA REQUETE TROUVE-----------
 
     @Test
-    fun RequeteTrouve_TC1() {
+    fun RequeteTrouve_TC1() { // idPartie est négative
         assertThrows<IllegalArgumentException> {
             client.requeteTrouve(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
         }
     }
 
     @Test
-    fun RequeteTrouve_TC2() {
+    fun RequeteTrouve_TC2() { // idJoueur est négative
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requeteTrouve(idPartie, -1, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1)
@@ -588,7 +588,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteTrouve_TC3() {
+    fun RequeteTrouve_TC3() { // cleJoueur incorrecte
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requeteTrouve(idPartie, 600970250, "coucou", 1, 1)
@@ -596,7 +596,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteTrouve_TC4() {
+    fun RequeteTrouve_TC4() { // valeur de ligne trop grande
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
             client.requeteTrouve(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 100, 1)
@@ -604,15 +604,15 @@ class TestLib {
     }
 
     @Test
-    fun RequeteTrouve_TC5() {
+    fun RequeteTrouve_TC5() { // valeur de colonne trop grande
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         assertThrows<IllegalArgumentException> {
-            client.requeteTrouve(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 25)
+            client.requeteTrouve(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 6)
         }
     }
 
     @Test
-    fun RequeteTrouve_TC6() {
+    fun RequeteTrouve_TC6() { // test correct avec idJoueur de joueur 1 
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         client.requeteGrilleJoueur(idPartie, 600970250)
@@ -625,7 +625,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteTrouve_TC7() {
+    fun RequeteTrouve_TC7() { // test correct avec idJoueur de joueur 2
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         client.requeteGrilleJoueur(idPartie, 600970250)
