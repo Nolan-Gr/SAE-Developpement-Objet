@@ -19,6 +19,7 @@ class AccueilVue : BorderPane(){
     val connexionBtn = Button("Créer joueur")
     val creerPartieBtn = Button("Créer une partie")
     val rejoindrePartieBtn = Button("Rejoindre une partie")
+    val listeJoueursBtn = Button("Liste des joueurs") // Nouveau bouton
     val gameIdField = TextField()
     val nomField = TextField()
     val prenomField = TextField()
@@ -65,9 +66,14 @@ class AccueilVue : BorderPane(){
 
         // Configuration des boutons déclarés comme propriétés
 
-        connexionBtn.prefWidth = 200.0
+        connexionBtn.prefWidth = 150.0
         connexionBtn.prefHeight = 40.0
-        connexionBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 14px;"
+        connexionBtn.style = "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 12px;"
+
+        // Configuration du nouveau bouton liste des joueurs
+        listeJoueursBtn.prefWidth = 150.0
+        listeJoueursBtn.prefHeight = 40.0
+        listeJoueursBtn.style = "-fx-background-color: #2196F3; -fx-text-fill: white; -fx-background-radius: 20; -fx-font-size: 12px;"
 
         // Ajout des événements
 
@@ -75,7 +81,11 @@ class AccueilVue : BorderPane(){
             showAlert("Connexion", "Fonctionnalité de connexion à implémenter")
         }
 
-        buttonContainer.children.add(connexionBtn)
+        listeJoueursBtn.setOnAction {
+            showAlert("Liste des joueurs", "Fonctionnalité de liste des joueurs à implémenter")
+        }
+
+        buttonContainer.children.addAll(connexionBtn, listeJoueursBtn)
 
         val textFieldContainer = HBox(10.0)
         textFieldContainer.alignment = Pos.CENTER
