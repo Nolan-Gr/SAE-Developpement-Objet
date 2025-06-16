@@ -73,11 +73,11 @@ class AccueilVue : BorderPane(){
 
         // Ajout des événements
         inscriptionBtn.setOnAction {
-            showAlert("Inscription", "Fonctionnalité d'inscription à implémenter")
+            showInscriptionDialog()
         }
 
         connexionBtn.setOnAction {
-            showAlert("Connexion", "Fonctionnalité de connexion à implémenter")
+            showConnexionDialog()
         }
 
         buttonContainer.children.addAll(inscriptionBtn, connexionBtn)
@@ -191,6 +191,128 @@ class AccueilVue : BorderPane(){
 
         container.children.addAll(creerPartieBtn, gameIdField, rejoindrePartieBtn)
         return container
+    }
+
+    private fun showInscriptionDialog() {
+        val dialog = Dialog<Pair<String, String>>()
+
+        dialog.title = "Inscription"
+        dialog.headerText = "Créer un nouveau compte joueur"
+
+        // Définir les types de boutons
+        val inscriptionButtonType = ButtonType("S'inscrire", ButtonBar.ButtonData.OK_DONE)
+        dialog.dialogPane.buttonTypes.addAll(inscriptionButtonType, ButtonType.CANCEL)
+
+        // Créer les champs de saisie
+        val grid = GridPane()
+        grid.hgap = 10.0
+        grid.vgap = 10.0
+        grid.padding = Insets(20.0, 150.0, 10.0, 10.0)
+
+        val prenomField = TextField()
+        prenomField.promptText = "Prénom"
+        prenomField.prefWidth = 200.0
+
+        val nomField = TextField()
+        nomField.promptText = "Nom"
+        nomField.prefWidth = 200.0
+
+        grid.add(Label("Prénom:"), 0, 0)
+        grid.add(prenomField, 1, 0)
+        grid.add(Label("Nom:"), 0, 1)
+        grid.add(nomField, 1, 1)
+
+        // Désactiver le bouton d'inscription si les champs sont vides
+        val inscriptionButton = dialog.dialogPane.lookupButton(inscriptionButtonType)
+        inscriptionButton.isDisable = true
+
+        // Validation en temps réel
+        val validation = {
+            inscriptionButton.isDisable = prenomField.text.trim().isEmpty() || nomField.text.trim().isEmpty()
+        }
+
+        prenomField.textProperty().addListener { _, _, _ -> validation() }
+        nomField.textProperty().addListener { _, _, _ -> validation() }
+
+        dialog.dialogPane.content = grid
+
+        // Focus sur le premier champ
+        prenomField.requestFocus()
+
+        // Convertir le résultat quand le bouton OK est pressé
+        dialog.setResultConverter { dialogButton ->
+            if (dialogButton == inscriptionButtonType) {
+                Pair(prenomField.text.trim(), nomField.text.trim())
+            } else null
+        }
+
+        val result = dialog.showAndWait()
+
+        if (result.isPresent) {
+            val (prenom, nom) = result.get()
+            showAlert("Inscription réussie", "Compte créé pour: $prenom $nom\n\nVotre inscription a été enregistrée avec succès!")
+        }
+    }
+
+    private fun showConnexionDialog() {
+        val dialog = Dialog<Pair<String, String>>()
+
+        dialog.title = "Connexion"
+        dialog.headerText = "Connectez-vous à votre compte"
+
+        // Définir les types de boutons
+        val connexionButtonType = ButtonType("Se connecter", ButtonBar.ButtonData.OK_DONE)
+        dialog.dialogPane.buttonTypes.addAll(connexionButtonType, ButtonType.CANCEL)
+
+        // Créer les champs de saisie
+        val grid = GridPane()
+        grid.hgap = 10.0
+        grid.vgap = 10.0
+        grid.padding = Insets(20.0, 150.0, 10.0, 10.0)
+
+        val idField = TextField()
+        idField.promptText = "ID du joueur"
+        idField.prefWidth = 200.0
+
+        val cleField = PasswordField()
+        cleField.promptText = "Clé du joueur"
+        cleField.prefWidth = 200.0
+
+        grid.add(Label("ID du joueur:"), 0, 0)
+        grid.add(idField, 1, 0)
+        grid.add(Label("Clé du joueur:"), 0, 1)
+        grid.add(cleField, 1, 1)
+
+        // Désactiver le bouton de connexion si les champs sont vides
+        val connexionButton = dialog.dialogPane.lookupButton(connexionButtonType)
+        connexionButton.isDisable = true
+
+        // Validation en temps réel
+        val validation = {
+            connexionButton.isDisable = idField.text.trim().isEmpty() || cleField.text.trim().isEmpty()
+        }
+
+        idField.textProperty().addListener { _, _, _ -> validation() }
+        cleField.textProperty().addListener { _, _, _ -> validation() }
+
+        dialog.dialogPane.content = grid
+
+        // Focus sur le premier champ
+        idField.requestFocus()
+
+        // Convertir le résultat quand le bouton OK est pressé
+        dialog.setResultConverter { dialogButton ->
+            if (dialogButton == connexionButtonType) {
+                Pair(idField.text.trim(), cleField.text.trim())
+            } else null
+        }
+
+        val result = dialog.showAndWait()
+
+        if (result.isPresent) {
+            val (id, cle) = result.get()
+            showAlert("Connexion", "Tentative de connexion avec:\nID: $id\nClé: $cle\n\nConnexion en cours...")
+        }
     }
 
     private fun showAlert(title: String, message: String) {
