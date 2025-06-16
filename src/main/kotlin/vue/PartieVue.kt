@@ -1,11 +1,13 @@
 package vue
 
 import javafx.geometry.Insets
+import javafx.scene.Node
 import javafx.scene.control.Button
 import javafx.scene.control.TextField
 import javafx.scene.image.ImageView
 import javafx.scene.layout.*
 import modele.GrillePersonnageV2
+import javafx.scene.control.Label
 
 class PartieVue : HBox() {
 
@@ -17,16 +19,16 @@ class PartieVue : HBox() {
 
     private val questionField = TextField()
     private val questionBox = TextField()
+    val gridPane = GridPane()
 
     init {
         this.spacing = 75.0
         this.padding = Insets(20.0)
         this.style = "-fx-background-color: #f0f0f0;"
-        this.children.add(creerGrille())
     }
 
-    private fun creerGrille(): GridPane {
-        val gridPane = GridPane()
+    fun creerGrille(): GrillePersonnageV2 {
+
         val grille = GrillePersonnageV2()
 
         // Définir les contraintes pour 6 colonnes et 4 lignes
@@ -50,11 +52,20 @@ class PartieVue : HBox() {
                     val imageView = ImageView(personnage.image)
                     imageView.fitWidth = 100.0
                     imageView.fitHeight = 100.0
-                    gridPane.add(imageView, j, i)
+                    val container = VBox()
+                    container.children.addAll(imageView, Label(personnage.prenom), Label(personnage.nom))
+                    gridPane.add(container, j, i)
                 }
             }
         }
-
-        return gridPane
+        this.children.add(gridPane)
+        this.children.add(sendButton)
+        this.children.add(yesButton)
+        this.children.add(noButton)
+        this.children.add(guessButton)
+        this.children.add(historyButton)
+        this.children.add(questionField)
+        this.children.add(questionBox)
+        return grille
     }
 }

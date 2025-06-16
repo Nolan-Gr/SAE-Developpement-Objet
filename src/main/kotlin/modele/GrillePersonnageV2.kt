@@ -1,8 +1,8 @@
 package modele
 
 import javafx.scene.image.Image
-import modele.PersonnageV2
 import java.io.File
+import java.net.URLEncoder
 import kotlin.random.Random
 
 class GrillePersonnageV2 {
@@ -14,31 +14,42 @@ class GrillePersonnageV2 {
     }
 
     private fun loadData(): List<Triple<String, String, String>> {
-        return File(dataFile).readLines().drop(1).mapNotNull { line ->
-            val parts = line.split(",")
-            if (parts.size == 3) {
-                Triple(parts[0], parts[1], parts[2])
-            } else {
-                null
+        val dataEntries = mutableSetOf<Triple<String, String, String>>()
+        try {
+            File(dataFile).readLines().drop(1).forEach { line ->
+                val parts = line.split(",")
+                if (parts.size == 3) {
+                    dataEntries.add(Triple(parts[0], parts[1], parts[2]))
+                }
             }
+        } catch (e: Exception) {
+            println("Erreur lors de la lecture du fichier CSV : ${e.message}")
         }
-    }
-
-    private fun getRandomEntry(data: List<Triple<String, String, String>>): Triple<String, String, String>? {
-        if (data.isEmpty()) return null
-        return data[Random.nextInt(data.size)]
+        return dataEntries.toList()
     }
 
     private fun initialiserGrille() {
-        val dataEntries = loadData()
+        val dataEntries = loadData().toMutableList()
+        val usedEntries = mutableSetOf<Triple<String, String, String>>()
+
         for (i in 0 until 4) {
             grille.add(mutableListOf())
             for (j in 0 until 6) {
-                val randomEntry = getRandomEntry(dataEntries)
-                if (randomEntry != null) {
-                    val (nom, prenom, imagePath) = randomEntry
-                    val image = Image(File("resources/but1/$imagePath").toURI().toString())
-                    grille[i].add(PersonnageV2(nom, prenom, image))
+                if (dataEntries.isNotEmpty()) {
+                    val randomIndex = Random.nextInt(dataEntries.size)
+                    val randomEntry = dataEntries[randomIndex]
+
+                    if (!usedEntries.contains(randomEntry)) {
+                        val (nom, prenom, imagePath) = randomEntry
+                        try {
+                            val image = Image("http://172.26.69.145:8080/resources/but1/${URLEncoder.encode(imagePath, "UTF-8")}")
+                            grille[i].add(PersonnageV2(nom, prenom, image))
+                            usedEntries.add(randomEntry)
+                        } catch (e: Exception) {
+                            println("Erreur lors du chargement de l'image : ${e.message}")
+                        }
+                    }
+                    dataEntries.removeAt(randomIndex)
                 }
             }
         }

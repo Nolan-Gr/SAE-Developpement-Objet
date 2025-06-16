@@ -24,12 +24,14 @@ class MainQuiEstCe: Application() {
         // configuration à modifier bien entendu
         client.requeteEssai()
 
+        val partieVue = PartieVue()
+        var grille = partieVue.creerGrille()
         val model = ModelePartie(client)
+        model.grillePersonnage = grille
         val accueilVue = AccueilVue()
         val sceneaccueil = Scene(accueilVue, dimensionx, dimensiony)
         val chargementVue = ChargementVue()
         val chargementScene = Scene(chargementVue, dimensionx, dimensiony)
-        val partieVue = PartieVue()
         val partieScene = Scene(partieVue, 1000.0, 800.0)
         val boutoncreation = accueilVue.creerPartieBtn
         val boutonannuler = chargementVue.btnAnnuler
