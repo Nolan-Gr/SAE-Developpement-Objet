@@ -30,42 +30,42 @@ class TestLib {
         client = QuiEstCeClient("172.26.69.145", 8080)
     }
 
-    //-----------TEST CONSTRUCTEUR-----------
+    /**-----------TEST CONSTRUCTEUR-----------**/
 
     @Test
-    fun ConstructeurExceptions_TC1() {
+    fun ConstructeurExceptions_TC1() { //hote incorrect
         assertThrows<UnresolvedAddressException> {
             QuiEstCeClient("coucou", 8080)
         }
     }
 
     @Test
-    fun ConstructeurExceptions_TC2() {
+    fun ConstructeurExceptions_TC2() { //connexion impossible (hôte injoignable)
         assertThrows<ConnectException> {
             QuiEstCeClient("coucou.com", 8080)
         }
     }
 
     @Test
-    fun ConstructeurExceptions_TC3() {
+    fun ConstructeurExceptions_TC3() { //connexion impossible (IP inconnue)
         assertThrows<ConnectTimeoutException> {
             QuiEstCeClient("172.26.69.0", 8080)
         }
     }
 
     @Test
-    fun ConstructeurExceptions_TC4() {
+    fun ConstructeurExceptions_TC4() { //connexion impossible (port d'écoute déjà réservé)
         assertThrows<ConnectException> {
             QuiEstCeClient("172.26.69.145", 47)
         }
     }
 
     @Test
-    fun ConstructeurCorrect() {
+    fun ConstructeurCorrect() { //client est correctement configuré
         assertNotNull(client)
     }
 
-    //-----------TEST SUR LA CREATION DE JOUEUR-----------
+    /**-----------TEST SUR LA CREATION DE JOUEUR-----------**/
 
     /** @ParameterizedTest    ATTENTION LE TEST FONCTIONNE QU'UNE FOIS AVEC LES PRENOMS ET NOMS DONNES
     @MethodSource("joueurProvider")
@@ -77,7 +77,7 @@ class TestLib {
     }
     companion object {
     @JvmStatic
-    fun joueurProvider(): Stream<Arguments> {
+    fun joueurProvider(): Stream<Arguments> { //tests paramétriques testant la création du joueur
     return Stream.of(
     Arguments.of("Grillet", "Nolan"),
     Arguments.of("Loyer", "Lohan"),
@@ -89,40 +89,46 @@ class TestLib {
 
     @Test
     fun CreaJoueur_Exceptions() {
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalArgumentException> { //champs vides
             client.requeteCreationJoueur("", "")
         }
 
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalArgumentException> { //prenom vide
             client.requeteCreationJoueur("Grillet", "")
         }
 
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalArgumentException> { //nom vide
             client.requeteCreationJoueur("", "Nono")
         }
 
-        assertThrows<QuiEstCeException> {
-            client.requeteCreationJoueur("Grillet", "Nolan") //joueur déjà existant
+        assertThrows<QuiEstCeException> { //joueur déjà existant
+            client.requeteCreationJoueur("Grillet", "Nolan")
         }
     }
 
     //-----------TEST SUR LA REQUETE DE JOUEUR-----------
 
     @Test
-    fun RequeteJoueur_TC1() {
+    fun RequeteJoueur_TC1_prenom() { //test prenom
         val idJoueur = client.requeteJoueur(600970250)
-        assertNotNull(idJoueur)
+        assertEquals("test_Nono" , idJoueur.prenom)
     }
 
     @Test
-    fun RequeteJoueur_TC2() {
+    fun RequeteJoueur_TC1_nom() { //test nom
+        val idJoueur = client.requeteJoueur(600970250)
+        assertEquals("test_Nono" , idJoueur.nom)
+    }
+
+    @Test
+    fun RequeteJoueur_TC2() { //id négative
         assertThrows<IllegalArgumentException> {
             client.requeteJoueur(-1)
         }
     }
 
     @Test
-    fun RequeteJoueur_TC3() {
+    fun RequeteJoueur_TC3() { //id incorrect
         assertThrows<QuiEstCeException> {
             client.requeteJoueur(1111111)
         }
@@ -131,12 +137,12 @@ class TestLib {
     //-----------TEST SUR LA REQUETE ESSAI-----------
 
     @Test
-    fun RequeteEssai_TC1() {
+    fun RequeteEssai_TC1() { //regarde si requeteEssai() fonctionne
         assertEquals("Prêt à jouer à Qui-est-ce ?", client.requeteEssai())
     }
 
     @Test
-    fun RequeteEssai_TC2() {
+    fun RequeteEssai_TC2() { //simule une panne serveur
         val clientMock = mockk<QuiEstCeClient>()
         every { clientMock.requeteEssai() } throws QuiEstCeException("Serveur injoignable")
         assertThrows<QuiEstCeException> {
@@ -147,58 +153,58 @@ class TestLib {
     //-----------TEST SUR LA CREATION PARTIE-----------
 
     @Test
-    fun CreaPartie_TC1() {
+    fun CreaPartie_TC1() { //id négative
         assertThrows<IllegalArgumentException> {
             client.requeteCreationPartie(-1, "d88bc12e4e6c92c1bc3830fafffb6a61")
         }
     }
 
     @Test
-    fun CreaPartie_TC2() {
+    fun CreaPartie_TC2() { //clé trop courte
         assertThrows<IllegalArgumentException> {
             client.requeteCreationPartie(600970250, "coucou")
         }
     }
 
     @Test
-    fun CreaPartie_TC3() {
+    fun CreaPartie_TC3() { //id incorrecte
         assertThrows<QuiEstCeException> {
-            client.requeteCreationPartie(1239010, "d88bc12e4e6c92c1bc3830fafffb6a61")
+            client.requeteCreationPartie(1111111, "d88bc12e4e6c92c1bc3830fafffb6a61")
         }
     }
 
     @Test
-    fun CreaPartie_TC4() {
+    fun CreaPartie_TC4() { //clé incorrecte
         assertThrows<IllegalArgumentException> {
             client.requeteCreationPartie(600970250, "a".repeat(31))
         }
     }
 
     @Test
-    fun CreaPartie_TC5() {
-        val EtatPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
-        assertNotNull(EtatPartie)
+    fun CreaPartie_TC5() { //vérifie si la partie est bien créée
+        val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
+        assertNotNull(idPartie)
     }
 
 
     //-----------TEST SUR LA REQUETE DE l'ETAT D'UNE PARTIE-----------
 
     @Test
-    fun RequeteEtatPartie_TC1() {
+    fun RequeteEtatPartie_TC1() { //id négative
         assertThrows<IllegalArgumentException> {
             client.requeteEtatPartie(-1)
         }
     }
 
     @Test
-    fun RequeteEtatPartie_TC2() {
+    fun RequeteEtatPartie_TC2() { //id partie incorrect
         assertThrows<QuiEstCeException> {
             client.requeteEtatPartie(1239010)
         }
     }
 
     @Test
-    fun RequeteEtatPartie_TC3() {
+    fun RequeteEtatPartie_TC3() { //id partie bien lancée
         val partie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         val etat = client.requeteEtatPartie(partie)
         assertNotNull(etat)
@@ -207,42 +213,42 @@ class TestLib {
     //-----------TEST SUR LA REQUETE REJOINDRE PARTIE-----------
 
     @Test
-    fun RequeteRejoindrePartie_TC1() {
+    fun RequeteRejoindrePartie_TC1() { //id partie négative
         assertThrows<IllegalArgumentException> {
             client.requeteRejoindrePartie(-1, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         }
     }
 
     @Test
-    fun RequeteRejoindrePartie_TC2() {
+    fun RequeteRejoindrePartie_TC2() { //id joueur négative
         assertThrows<IllegalArgumentException> {
             client.requeteRejoindrePartie(10, -1, "d88bc12e4e6c92c1bc3830fafffb6a61")
         }
     }
 
     @Test
-    fun RequeteRejoindrePartie_TC3() {
+    fun RequeteRejoindrePartie_TC3() { //clé longueur pas respectée
         assertThrows<IllegalArgumentException> {
             client.requeteRejoindrePartie(10, 600970250, "coucou")
         }
     }
 
     @Test
-    fun RequeteRejoindrePartie_TC4() {
+    fun RequeteRejoindrePartie_TC4() { //id partie incorrect
         assertThrows<QuiEstCeException> {
             client.requeteRejoindrePartie(123451243, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         }
     }
 
     @Test
-    fun RequeteRejoindrePartie_TC5() {
+    fun RequeteRejoindrePartie_TC5() { //clé joueur incorrect
         assertThrows<IllegalArgumentException> {
             client.requeteRejoindrePartie(10, 600970250, "j".repeat(31))
         }
     }
 
     @Test
-    fun RequeteRejoindrePartie_TC6() {
+    fun RequeteRejoindrePartie_TC6() { //simule une panne serveur
         val clientMock = mockk<QuiEstCeClient>()
         every {
             clientMock.requeteRejoindrePartie(
@@ -256,7 +262,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteRejoindrePartie_TC7() {
+    fun RequeteRejoindrePartie_TC7() { //partie bien lancée
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         val partieStart = client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertNotNull(partieStart)
@@ -266,7 +272,7 @@ class TestLib {
     //-----------TEST SUR LA REQUETE CHOIX PERSONNAGE-----------
 
     @Test
-    fun RequeteChoixPerso_TC1() {
+    fun RequeteChoixPerso_TC1() { //clé joueur incorrect
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -275,7 +281,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChoixPerso_TC2() {
+    fun RequeteChoixPerso_TC2() { //id négative
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -284,7 +290,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChoixPerso_TC3() {
+    fun RequeteChoixPerso_TC3() { //clé longueur incorrect
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -293,7 +299,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChoixPerso_TC4() {
+    fun RequeteChoixPerso_TC4() { //ligne pas entre 0 et 3
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -302,7 +308,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChoixPerso_TC5() {
+    fun RequeteChoixPerso_TC5() { //colonne pas entre 0 et 5
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertThrows<IllegalArgumentException> {
@@ -311,7 +317,7 @@ class TestLib {
     }
 
     @Test
-    fun RequeteChoixPerso_TC6() {
+    fun RequeteChoixPerso_TC6() { //tout va bien
         val idPartie = client.requeteCreationPartie(600970250, "d88bc12e4e6c92c1bc3830fafffb6a61")
         client.requeteRejoindrePartie(idPartie, 1323451152, "845f7889177389813e718a6416120276")
         assertNotNull(client.requeteChoixPersonnage(idPartie, 600970250, "d88bc12e4e6c92c1bc3830fafffb6a61", 1, 1))
