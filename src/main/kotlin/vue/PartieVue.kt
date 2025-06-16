@@ -1,6 +1,7 @@
 package vue
 
 import javafx.geometry.Insets
+import javafx.scene.Node
 import javafx.scene.control.Button
 import javafx.scene.control.TextField
 import javafx.scene.image.ImageView
@@ -17,16 +18,16 @@ class PartieVue : HBox() {
 
     private val questionField = TextField()
     private val questionBox = TextField()
+    val gridPane = GridPane()
 
     init {
         this.spacing = 75.0
         this.padding = Insets(20.0)
         this.style = "-fx-background-color: #f0f0f0;"
-        this.children.add(creerGrille())
     }
 
-    private fun creerGrille(): GridPane {
-        val gridPane = GridPane()
+    fun creerGrille(): GrillePersonnageV2 {
+
         val grille = GrillePersonnageV2()
 
         // Définir les contraintes pour 6 colonnes et 4 lignes
@@ -54,7 +55,7 @@ class PartieVue : HBox() {
                 }
             }
         }
-
-        return gridPane
+        this.children.add(gridPane)
+        return grille
     }
 }
