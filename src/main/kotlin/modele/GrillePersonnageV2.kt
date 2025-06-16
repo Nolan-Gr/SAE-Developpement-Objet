@@ -1,8 +1,7 @@
 package modele
 
 class GrillePersonnageV2(
-    var grille: List<List<info.but1.sae2025.data.Personnage>>,
-    val serveur: QuiEstCeClient
+    private var grille: List<List<PersonnageV2>>,
 ) {
     var liste: Array<Array<PersonnageV2>>
 
