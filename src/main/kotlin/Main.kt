@@ -38,7 +38,7 @@ class MainQuiEstCe: Application() {
         accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,primaryStage))
         accueilVue.fixeControleurBouton(boutoncreationjoueur, ControleurCreationJoueur(accueilVue,model))
         accueilVue.fixeControleurBouton(boutonListeJoueurs, ControleurListeJoueurs(model, primaryStage))
-        accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model))
+        accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model,partieScene,primaryStage))
         chargementVue.fixeControleurBouton(boutonannuler, ControleurAnnulerChargement(chargementVue,model,sceneaccueil,primaryStage))
         chargementVue.fixeControleurBouton(boutontest, ControleurAnnulerChargement(chargementVue,model,partieScene,primaryStage))
         primaryStage.scene = sceneaccueil

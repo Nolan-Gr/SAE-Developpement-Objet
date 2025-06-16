@@ -21,10 +21,14 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
     }
 
     override fun handle(event : ActionEvent){
-        if (model.server.requeteListeParties().contains(vue.gameIdField.text.toInt())) {
-            model.idPartie = vue.gameIdField.text.toInt()
+        if (model.server.requeteListePartiesCreees().contains(vue.gameIdField.text.toInt())) {
+            //model.idPartie = vue.gameIdField.text.toInt()
+            val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
+            model.server.requeteRejoindrePartie(vue.gameIdField.text.toInt(),idJoueur,model.joueur?.idJoueur?.cle.toString())
             primaryStage.scene = nouvScene
             print(model.idPartie)
+            print(model.joueur)
+            print(model.grillePersonnage)
         }
     }
 }
