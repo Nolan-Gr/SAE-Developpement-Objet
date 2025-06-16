@@ -56,6 +56,13 @@ class PartieVue : HBox() {
             }
         }
         this.children.add(gridPane)
+        this.children.add(sendButton)
+        this.children.add(yesButton)
+        this.children.add(noButton)
+        this.children.add(guessButton)
+        this.children.add(historyButton)
+        this.children.add(questionField)
+        this.children.add(questionBox)
         return grille
     }
 }
