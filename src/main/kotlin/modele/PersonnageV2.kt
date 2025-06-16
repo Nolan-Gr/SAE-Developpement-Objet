@@ -22,7 +22,7 @@ class PersonnageV2(
     }
 
     fun setPhotoUrl(nouvelleUrl: String) {
-        photoUrl = nouvelleUrl
+        photoUrl = URLEncoder.encode(nouvelleUrl, "UTF-8")
     }
 
     override fun toString(): String {
