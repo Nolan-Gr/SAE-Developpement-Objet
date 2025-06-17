@@ -1,5 +1,7 @@
 package vue
 
+import javafx.event.ActionEvent
+import javafx.event.EventHandler
 import javafx.geometry.Insets
 import javafx.scene.control.Button
 import javafx.scene.control.TextField
@@ -14,7 +16,7 @@ import java.net.URLEncoder
 
 class PartieVue : HBox() {
 
-    private val sendButton = Button("Envoyer")
+    val sendButton = Button("Envoyer")
     private val yesButton = Button("Oui")
     private val noButton = Button("Non")
     private val guessButton = Button("Devinez personnage")
@@ -28,7 +30,7 @@ class PartieVue : HBox() {
     private val panneauGauche = VBox()
     private val panneauDroite = VBox()
 
-    private val questionField = TextField()
+    val questionField = TextField()
     private val questionBox = TextField()
     val gridPane = GridPane()
 
@@ -142,6 +144,10 @@ class PartieVue : HBox() {
         } catch (e: Exception) {
             println("Erreur lors de la mise à jour de l'image: ${e.message}")
         }
+    }
+
+    fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
+        bouton.onAction = action
     }
 
     fun updateStatus(message: String, color: Color = Color.BLACK) {

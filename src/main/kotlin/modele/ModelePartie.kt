@@ -23,10 +23,11 @@ class ModelePartie(
         }
     }
 
-    fun poserQuestion(joueur: JoueurV2, question: String) {
+    fun poserQuestion(joueur: JoueurV2?, question: String) {
         val etat = server.requeteEtatPartie(idPartie)
-        if (etat.etape.name == "ATTENTE_QUESTION" && etat.idJoueurQuestionCourante == joueur.idJoueur.id) {
-            server.requetePoserQuestion(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle, question)
+        val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
+        if (etat.etape.name == "ATTENTE_QUESTION" && etat.idJoueurQuestionCourante == idJoueur) {
+            server.requetePoserQuestion(idPartie, idJoueur, joueur?.idJoueur?.cle.toString(), question)
             historiqueQuestion.add(question)
         } else {
             throw QuiEstCeException("ce n'est pas votre tour de poser des questions")
