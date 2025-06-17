@@ -66,12 +66,19 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, chargemen
 
                         // Mettre à jour l'interface utilisateur sur le thread JavaFX
                         Platform.runLater {
+                            // Réinitialiser la sélection au cas où
+                            partievue.resetSelection()
+
+                            // Créer la grille avec mode sélection activé
                             partievue.creerGrille(model.grillePersonnage!!)
-                            partievue.updateStatus("Partie en cours - Adversaire connecté", javafx.scene.paint.Color.GREEN)
+
+                            // Configurer le contrôleur de sélection
+                            val controleurSelection = ControleurSelectionPersonnage(model, partievue)
+
                             println("Grille créée pour le créateur de la partie")
                             println("État de la partie: ${model.server.requeteEtatPartie(model.idPartie)}")
 
-                            // Passer à la vue de partie
+                            // Passer à la vue de partie pour la sélection
                             primaryStage.scene = partieScene
                         }
 

@@ -62,20 +62,24 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, chargeme
             val task = object : Task<Void>() {
                 override fun call(): Void? {
                     try {
-                        // Attendre que l'adversaire soit prêt (si nécessaire)
-                        model.attenteAdversaire()
-
                         // Récupérer la grille du joueur
                         model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie, idJoueur)
 
                         // Mettre à jour l'interface utilisateur sur le thread JavaFX
                         Platform.runLater {
+                            // Réinitialiser la sélection au cas où
+                            partievue.resetSelection()
+
+                            // Créer la grille avec mode sélection activé
                             partievue.creerGrille(model.grillePersonnage!!)
-                            partievue.updateStatus("Partie en cours - Connecté avec succès", javafx.scene.paint.Color.GREEN)
+
+                            // Configurer le contrôleur de sélection
+                            val controleurSelection = ControleurSelectionPersonnage(model, partievue)
+
                             println("Grille créée pour le joueur $idJoueur")
                             println("État de la partie: ${model.server.requeteEtatPartie(model.idPartie)}")
 
-                            // Passer à la vue de partie
+                            // Passer à la vue de partie pour la sélection
                             primaryStage.scene = partieScene
                         }
 

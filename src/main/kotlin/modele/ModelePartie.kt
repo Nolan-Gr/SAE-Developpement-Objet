@@ -14,21 +14,19 @@ class ModelePartie(
 
     var historiqueQuestion: MutableList<String> = mutableListOf()
 
-    fun donnerReponse(joueur: JoueurV2?, reponse: String) {
+    fun donnerReponse(joueur: JoueurV2, reponse: String) {
         val etat = server.requeteEtatPartie(idPartie)
-        val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
-        if (etat.etape.name == "ATTENTE_REPONSE" && etat.idJoueurReponseCourante == idJoueur) {
-            server.requeteDonnerReponse(idPartie, idJoueur, joueur?.idJoueur?.cle.toString(), reponse)
+        if (etat.etape.name == "ATTENTE_REPONSE" && etat.idJoueurReponseCourante == joueur.idJoueur.id) {
+            server.requeteDonnerReponse(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle, reponse)
         } else {
             throw QuiEstCeException("ce n'est pas à votre tour de répondre")
         }
     }
 
-    fun poserQuestion(joueur: JoueurV2?, question: String) {
+    fun poserQuestion(joueur: JoueurV2, question: String) {
         val etat = server.requeteEtatPartie(idPartie)
-        val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
-        if (etat.etape.name == "ATTENTE_QUESTION" && etat.idJoueurQuestionCourante == idJoueur) {
-            server.requetePoserQuestion(idPartie, idJoueur, joueur?.idJoueur?.cle.toString(), question)
+        if (etat.etape.name == "ATTENTE_QUESTION" && etat.idJoueurQuestionCourante == joueur.idJoueur.id) {
+            server.requetePoserQuestion(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle, question)
             historiqueQuestion.add(question)
         } else {
             throw QuiEstCeException("ce n'est pas votre tour de poser des questions")
@@ -39,11 +37,10 @@ class ModelePartie(
         return historiqueQuestion
     }
 
-    fun devinePersonnage(joueur :  JoueurV2?, ligne: Int, colonne: Int) : Boolean {
+    fun devinePersonnage(joueur :  JoueurV2, ligne: Int, colonne: Int) : Boolean {
         val etat = server.requeteEtatPartie(idPartie)
-        val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
-        if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == idJoueur) {
-            return server.requeteTrouve(idPartie, idJoueur, joueur?.idJoueur?.cle.toString(), ligne, colonne)
+        if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == joueur.idJoueur.id) {
+            return server.requeteTrouve(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle, ligne, colonne)
         } else {
             throw QuiEstCeException("pas en attente de réflexion")
         }
@@ -123,4 +120,5 @@ class ModelePartie(
             server.requeteChoixPersonnage(idPartie,idJoueur,joueur?.idJoueur?.cle.toString(),ligne,colonne)
         }
     }
+
 }
