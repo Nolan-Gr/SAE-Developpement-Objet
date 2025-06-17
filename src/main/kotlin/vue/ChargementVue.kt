@@ -19,7 +19,6 @@ class ChargementVue : VBox() {
     val labelID: Label
     val labelAttente: Label
     val btnAnnuler: Button
-    val testAlexis: Button
 
     init {
         this.chargement = false
@@ -43,20 +42,13 @@ class ChargementVue : VBox() {
         btnAnnuler.style =
             "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
 
-        testAlexis = Button("Gedagedigeda joooooooh")
-        testAlexis.prefWidth = 350.0
-        testAlexis.prefHeight = 50.0
-        testAlexis.style =
-            "-fx-background-color: black; -fx-text-fill: white; -fx-background-radius: 25; -fx-font-size: 16px; -fx-font-weight: bold;"
-        
         labelAttente = Label("")
         labelAttente.padding = Insets(150.0, 00.0, 150.0, 0.0)
         labelAttente.font = Font.font("Arial", FontWeight.NORMAL, 28.0)
 
-
         padding = Insets(20.0, 20.0, 20.0, 50.0)
         changerEtat()
-        children.addAll(labelTitre, labelSubtitle, labelID, labelAttente, btnAnnuler, testAlexis)
+        children.addAll(labelTitre, labelSubtitle, labelID, labelAttente, btnAnnuler)
         alignment = Pos.CENTER
     }
 
@@ -75,8 +67,4 @@ class ChargementVue : VBox() {
     fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
         bouton.onAction = action
     }
-
-//    fun setChargement(b: Boolean) {
-//        chargement = b
-//    }
 }
