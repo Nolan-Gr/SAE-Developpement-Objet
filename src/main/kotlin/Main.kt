@@ -1,9 +1,11 @@
 import controleur.ControleurAnnulerChargement
 import controleur.ControleurCreationJoueur
 import controleur.ControleurCreationPartie
+import controleur.ControleurDeviner
 import controleur.ControleurEnvoyerQuestion
 import controleur.ControleurGetQuestion
 import controleur.ControleurGetReponse
+import controleur.ControleurJeSaisPas
 //import controleur.ControleurEnvoyerQuestion
 import controleur.ControleurListeJoueurs
 import controleur.ControleurNon
@@ -46,6 +48,8 @@ class MainQuiEstCe: Application() {
         val boutonquestion = partieVue.getquestion
         val boutonoui = partieVue.yesButton
         val boutonnon = partieVue.noButton
+        val boutonjesaispas = partieVue.neSaisPasButton
+        val boutondeviner = partieVue.guessButton
 
         // Modification: passer chargementScene et partieScene, ainsi que chargementVue
         accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
@@ -58,6 +62,8 @@ class MainQuiEstCe: Application() {
         partieVue.fixeControleurBouton(boutonreponse, ControleurGetReponse(partieVue,model))
         partieVue.fixeControleurBouton(boutonoui, ControleurOui(partieVue,model))
         partieVue.fixeControleurBouton(boutonnon, ControleurNon(partieVue,model))
+        partieVue.fixeControleurBouton(boutonjesaispas, ControleurJeSaisPas(partieVue,model))
+        partieVue.fixeControleurBouton(boutondeviner, ControleurDeviner(partieVue,model))
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }

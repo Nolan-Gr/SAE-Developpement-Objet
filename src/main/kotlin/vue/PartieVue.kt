@@ -20,8 +20,8 @@ class PartieVue : HBox() {
     val sendButton = Button("Envoyer")
     val yesButton = Button("Oui")
     val noButton = Button("Non")
-    private val guessButton = Button("Devinez personnage")
-    private val neSaisPasButton = Button("Je ne sais pas")
+    val guessButton = Button("Devinez personnage")
+    val neSaisPasButton = Button("Je ne sais pas")
     private val historyButton = Button("Voir historique")
     val getreponse = Button("VoirReponse")
     val getquestion = Button("VoirQuestion")
@@ -36,6 +36,8 @@ class PartieVue : HBox() {
     var questionField = TextField()
     val questionBox = TextField()
     val gridPane = GridPane()
+    var xfield = TextField()
+    val yfield = TextField()
 
     // Variables pour la gestion de la sélection
     private var selectionMode = true
@@ -127,7 +129,7 @@ class PartieVue : HBox() {
         if (panneauGauche.children.isEmpty()) {
             val questionContainer = HBox(questionField, sendButton)
             panneauGauche.children.addAll(gridPane, questionContainer)
-            panneauDroite.children.addAll(imagePerso, HBox(guessButton, neSaisPasButton), historyButton, questionBox, getreponse, getquestion, HBox(yesButton, noButton))
+            panneauDroite.children.addAll(imagePerso, HBox(guessButton, neSaisPasButton), historyButton, questionBox, xfield, yfield, getreponse, getquestion, HBox(yesButton, noButton))
             children.addAll(panneauGauche, panneauDroite)
         }
 
