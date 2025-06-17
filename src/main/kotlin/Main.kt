@@ -1,4 +1,5 @@
 import controleur.ControleurAnnulerChargement
+import controleur.ControleurBoutonMenu
 import controleur.ControleurCreationJoueur
 import controleur.ControleurCreationPartie
 import controleur.ControleurDeviner
@@ -11,6 +12,7 @@ import controleur.ControleurListeJoueurs
 import controleur.ControleurNon
 import controleur.ControleurOui
 import controleur.ControleurRejoindrePartie
+import controleur.ControleurRetourMenu
 import info.but1.sae2025.QuiEstCeClient
 import javafx.application.Application
 import javafx.scene.Scene
@@ -53,6 +55,7 @@ class MainQuiEstCe: Application() {
         val boutondeviner = partieVue.guessButton
         val finpartievue = FinPartieVue()
         val finpartiescene = Scene(finpartievue,dimensionx,dimensiony)
+        val boutonmenu = finpartievue.boutonMenuPrincipal
 
         // Modification: passer chargementScene et partieScene, ainsi que chargementVue
         accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
@@ -67,6 +70,7 @@ class MainQuiEstCe: Application() {
         partieVue.fixeControleurBouton(boutonnon, ControleurNon(partieVue,model))
         partieVue.fixeControleurBouton(boutonjesaispas, ControleurJeSaisPas(partieVue,model))
         partieVue.fixeControleurBouton(boutondeviner, ControleurDeviner(partieVue,model,finpartiescene,finpartievue,primaryStage))
+        finpartievue.fixeControleurBouton(boutonmenu, ControleurRetourMenu(finpartievue,model,sceneaccueil,accueilVue,primaryStage))
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }

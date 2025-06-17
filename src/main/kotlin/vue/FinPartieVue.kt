@@ -1,5 +1,7 @@
 package vue
 
+import javafx.event.ActionEvent
+import javafx.event.EventHandler
 import javafx.geometry.Pos
 import javafx.scene.control.Button
 import javafx.scene.control.Label
@@ -48,5 +50,10 @@ class FinPartieVue: VBox() {
         hboxBoutons.children.addAll(this.boutonRejouerAdversaire, this.boutonMenuPrincipal)
 
         this.children.addAll(titre, sousTitre, texteAdversaire, hboxBoutons)
+
+    }
+
+    fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
+        bouton.onAction = action
     }
 }
