@@ -27,18 +27,20 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
     override fun handle(event : ActionEvent){
         if (model.server.requeteListePartiesCreees().contains(vue.gameIdField.text.toInt())) {
             //model.idPartie = vue.gameIdField.text.toInt()
+            println(model.server.requeteEtatPartie(model.idPartie))
             val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
             model.server.requeteRejoindrePartie(vue.gameIdField.text.toInt(),idJoueur,model.joueur?.idJoueur?.cle.toString())
             primaryStage.scene = nouvScene
             try{
                 model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
+                println(model.server.requeteEtatPartie(model.idPartie))
                 print(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
                 print(model.grillePersonnage)
             } catch(e : QuiEstCeException) {
                 print("serveur")
             }
-            partievue.creerGrille(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
             print(model.server.requeteEtatPartie(model.idPartie))
+            partievue.creerGrille(model.grillePersonnage)
         }
     }
 }
