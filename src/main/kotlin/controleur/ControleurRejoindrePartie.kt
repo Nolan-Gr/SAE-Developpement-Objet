@@ -1,5 +1,6 @@
 package controleur
 
+import info.but1.sae2025.exceptions.QuiEstCeException
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import javafx.scene.Scene
@@ -29,11 +30,14 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
             val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
             model.server.requeteRejoindrePartie(vue.gameIdField.text.toInt(),idJoueur,model.joueur?.idJoueur?.cle.toString())
             primaryStage.scene = nouvScene
-            model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
+            try{
+                model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
+                print(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
+                print(model.grillePersonnage)
+            } catch(e : QuiEstCeException) {
+                print("serveur")
+            }
             partievue.creerGrille(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
-            print(model.idPartie)
-            print(model.joueur)
-            print(model.grillePersonnage)
             print(model.server.requeteEtatPartie(model.idPartie))
         }
     }

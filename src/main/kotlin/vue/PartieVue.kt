@@ -5,7 +5,6 @@ import javafx.scene.control.Button
 import javafx.scene.control.TextField
 import javafx.scene.image.ImageView
 import javafx.scene.layout.*
-import modele.GrillePersonnageV2
 import javafx.scene.control.Label
 import javafx.scene.image.Image
 import java.net.URLEncoder
@@ -59,7 +58,7 @@ class PartieVue : HBox() {
             for (j in 0 until 6) {
                 val personnage = personnages[i][j]
                 if (personnage != null) {
-                    val encode = URLEncoder.encode(personnage.url, "UTF-8");
+                    val encode = URLEncoder.encode(personnage.url, "UTF-8")
                     val imageview = ImageView((Image("http://172.26.69.145:8080/resources/but1/"+encode)))
                     imageview.fitWidth = 100.0
                     imageview.fitHeight = 100.0

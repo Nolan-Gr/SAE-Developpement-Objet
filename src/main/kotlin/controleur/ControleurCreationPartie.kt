@@ -34,6 +34,8 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene
         }
         primaryStage.scene = nouvScene
         model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
+        print(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
+        print(model.grillePersonnage)
         partievue.creerGrille(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
     }
 }
