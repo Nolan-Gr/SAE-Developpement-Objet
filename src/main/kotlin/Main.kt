@@ -1,7 +1,6 @@
 import controleur.ControleurAnnulerChargement
 import controleur.ControleurCreationJoueur
 import controleur.ControleurCreationPartie
-import controleur.ControleurEnvoyerQuestion
 //import controleur.ControleurEnvoyerQuestion
 import controleur.ControleurListeJoueurs
 import controleur.ControleurRejoindrePartie
@@ -34,19 +33,18 @@ class MainQuiEstCe: Application() {
         val partieScene = Scene(partieVue, 1000.0, 800.0)
         val boutoncreation = accueilVue.creerPartieBtn
         val boutonannuler = chargementVue.btnAnnuler
-        val boutontest = chargementVue.testAlexis
         val boutoncreationjoueur = accueilVue.connexionBtn
         val boutonListeJoueurs = accueilVue.listeJoueursBtn
         val boutonrejoindrepartie = accueilVue.rejoindrePartieBtn
-        val boutonenvoyer = partieVue.sendButton
-        accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,primaryStage, partieVue))
+        //val boutonenvoyer = partieVue.sendButton
+
+        // Modification: passer chargementScene et partieScene, ainsi que chargementVue
+        accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
         accueilVue.fixeControleurBouton(boutoncreationjoueur, ControleurCreationJoueur(accueilVue,model))
         accueilVue.fixeControleurBouton(boutonListeJoueurs, ControleurListeJoueurs(model, primaryStage))
-        accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model,partieScene,primaryStage, partieVue))
+        accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
         chargementVue.fixeControleurBouton(boutonannuler, ControleurAnnulerChargement(chargementVue,model,sceneaccueil,primaryStage))
-        chargementVue.fixeControleurBouton(boutontest, ControleurAnnulerChargement(chargementVue,model,partieScene,primaryStage))
-        partieVue.fixeControleurBouton(boutonenvoyer, ControleurEnvoyerQuestion(partieVue,model))
-
+        //partieVue.fixeControleurBouton(boutonenvoyer, ControleurEnvoyerQuestion(partieVue,model))
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }

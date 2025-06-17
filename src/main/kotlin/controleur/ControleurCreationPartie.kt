@@ -8,20 +8,25 @@ import javafx.scene.Scene
 import javafx.stage.Stage
 import modele.ModelePartie
 import vue.AccueilVue
+import vue.ChargementVue
 import vue.PartieVue
 
-class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene : Scene, primaryStage : Stage, partievue : PartieVue) : EventHandler<ActionEvent> {
+class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, chargementScene : Scene, partieScene : Scene, primaryStage : Stage, chargementVue : ChargementVue, partievue : PartieVue) : EventHandler<ActionEvent> {
     private val vue : AccueilVue
     private val model : ModelePartie
-    private val nouvScene : Scene
+    private val chargementScene : Scene
+    private val partieScene : Scene
     private val primaryStage : Stage
+    private val chargementVue : ChargementVue
     private val partievue : PartieVue
 
     init {
         this.vue = vue
         this.model = model
-        this.nouvScene = nouvScene
+        this.chargementScene = chargementScene
+        this.partieScene = partieScene
         this.primaryStage = primaryStage
+        this.chargementVue = chargementVue
         this.partievue = partievue
     }
 
@@ -33,8 +38,13 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene
             model.idPartie = model.server.requeteCreationPartie(idJoueur, model.joueur?.idJoueur?.cle.toString())
             println("Partie créée avec l'ID: ${model.idPartie}")
 
-            // Changer de scène (écran de chargement)
-            primaryStage.scene = nouvScene
+            // Afficher l'ID de la partie dans la vue de chargement
+            chargementVue.setID(model.idPartie)
+            chargementVue.chargement = false // En attente d'un adversaire
+            chargementVue.changerEtat()
+
+            // Passer à la scène de chargement
+            primaryStage.scene = chargementScene
 
             // Initialiser la partie dans un thread séparé
             val task = object : Task<Void>() {
@@ -45,24 +55,30 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene
                         model.attenteAdversaire()
                         println("Adversaire trouvé !")
 
+                        // Changer l'état de chargement
+                        Platform.runLater {
+                            chargementVue.chargement = true
+                            chargementVue.changerEtat()
+                        }
+
                         // Récupérer la grille du joueur
                         model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie, idJoueur)
 
                         // Mettre à jour l'interface utilisateur sur le thread JavaFX
                         Platform.runLater {
                             partievue.creerGrille(model.grillePersonnage!!)
+                            partievue.updateStatus("Partie en cours - Adversaire connecté", javafx.scene.paint.Color.GREEN)
                             println("Grille créée pour le créateur de la partie")
                             println("État de la partie: ${model.server.requeteEtatPartie(model.idPartie)}")
 
-                            // Optionnel: changer automatiquement vers la scène de jeu
-                            // si vous voulez passer directement du chargement au jeu
-                            // primaryStage.scene = partieScene
+                            // Passer à la vue de partie
+                            primaryStage.scene = partieScene
                         }
 
                     } catch (e: Exception) {
                         Platform.runLater {
                             println("Erreur lors de l'initialisation: ${e.message}")
-                            // Gérer l'erreur (retour à l'accueil, message d'erreur, etc.)
+                            // Vous pouvez ajouter un affichage d'erreur dans ChargementVue si nécessaire
                         }
                     }
                     return null
@@ -73,11 +89,13 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene
 
         } catch (e: IllegalStateException) {
             println(e.message)
+            // Gérer l'erreur (rester sur la vue d'accueil ou afficher un message)
         } catch (e: IllegalArgumentException) {
             println("Erreur: Veuillez d'abord créer un joueur")
-            // Optionnel: afficher un message à l'utilisateur
+            // Gérer l'erreur
         } catch (e: Exception) {
             println("Erreur inattendue: ${e.message}")
+            // Gérer l'erreur
         }
     }
 }
