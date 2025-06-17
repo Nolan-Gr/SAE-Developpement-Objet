@@ -24,6 +24,7 @@ class ControleurAnnulerChargement(vue : ChargementVue, model : ModelePartie, nou
     }
 
     override fun handle(event : ActionEvent){
+        val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
         primaryStage.scene = nouvScene
         print(model.server.requeteEtatPartie(model.idPartie))
     }
