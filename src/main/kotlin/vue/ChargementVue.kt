@@ -19,7 +19,6 @@ class ChargementVue : VBox() {
     val labelID: Label
     val labelAttente: Label
     val btnAnnuler: Button
-    val testAlexis: Button
 
     init {
         this.chargement = false
