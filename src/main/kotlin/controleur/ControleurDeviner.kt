@@ -20,4 +20,4 @@ class ControleurDeviner(vue : PartieVue, model : ModelePartie) : EventHandler<Ac
         model.devinePersonnage(model.joueur,0,0)
         print(model.server.requeteEtatPartie(model.idPartie))
     }
-}
+} 
