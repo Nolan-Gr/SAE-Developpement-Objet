@@ -4,7 +4,6 @@ import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import javafx.scene.Scene
 import javafx.stage.Stage
-import modele.GrillePersonnageV2
 import modele.ModelePartie
 import vue.AccueilVue
 import vue.PartieVue
@@ -30,7 +29,8 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
             val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
             model.server.requeteRejoindrePartie(vue.gameIdField.text.toInt(),idJoueur,model.joueur?.idJoueur?.cle.toString())
             primaryStage.scene = nouvScene
-            model.grillePersonnage = GrillePersonnageV2(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
+            model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
+            partievue.creerGrille(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
             print(model.idPartie)
             print(model.joueur)
             print(model.grillePersonnage)

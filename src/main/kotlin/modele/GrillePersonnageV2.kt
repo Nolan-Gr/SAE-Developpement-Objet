@@ -1,65 +1,26 @@
-package modele
-
-import javafx.scene.image.Image
-import java.io.File
-import java.net.URLEncoder
-import kotlin.random.Random
-
-class GrillePersonnageV2 {
-    private val grille: MutableList<MutableList<PersonnageV2>> = mutableListOf()
-    private val dataFile = "resources/but1.csv" // Chemin vers votre fichier CSV
-
-    init {
-        initialiserGrille()
-    }
-
-    private fun loadData(): List<Triple<String, String, String>> {
-        val dataEntries = mutableSetOf<Triple<String, String, String>>()
-        try {
-            File(dataFile).readLines().drop(1).forEach { line ->
-                val parts = line.split(",")
-                if (parts.size == 3) {
-                    dataEntries.add(Triple(parts[0], parts[1], parts[2]))
-                }
-            }
-        } catch (e: Exception) {
-            println("Erreur lors de la lecture du fichier CSV : ${e.message}")
-        }
-        return dataEntries.toList()
-    }
-
-    private fun initialiserGrille() {
-        val dataEntries = loadData().toMutableList()
-        val usedEntries = mutableSetOf<Triple<String, String, String>>()
-
-        for (i in 0 until 4) {
-            grille.add(mutableListOf())
-            for (j in 0 until 6) {
-                if (dataEntries.isNotEmpty()) {
-                    val randomIndex = Random.nextInt(dataEntries.size)
-                    val randomEntry = dataEntries[randomIndex]
-
-                    if (!usedEntries.contains(randomEntry)) {
-                        val (nom, prenom, imagePath) = randomEntry
-                        try {
-                            val image = Image("http://172.26.69.145:8080/resources/but1/${URLEncoder.encode(imagePath, "UTF-8")}")
-                            grille[i].add(PersonnageV2(nom, prenom, image))
-                            usedEntries.add(randomEntry)
-                        } catch (e: Exception) {
-                            println("Erreur lors du chargement de l'image : ${e.message}")
-                        }
-                    }
-                    dataEntries.removeAt(randomIndex)
-                }
-            }
-        }
-    }
-
-    fun getElement(row: Int, col: Int): PersonnageV2? {
-        return if (row in 0 until 4 && col in 0 until 6) {
-            grille[row][col]
-        } else {
-            null
-        }
-    }
-}
+//package modele
+//
+//class GrillePersonnageV2(personnages: List<List<info.but1.sae2025.data.Personnage>>) {
+//    private val grille: MutableList<MutableList<info.but1.sae2025.data.Personnage>> = mutableListOf()
+//
+//    init {
+//        initialiserGrille(personnages)
+//    }
+//
+//    private fun initialiserGrille(personnages: List<List<info.but1.sae2025.data.Personnage>>) {
+//        // Vérifiez que la structure de la liste est correcte (4x6)
+//        if (personnages.size == 4 && personnages.all { it.size == 6 }) {
+//            grille.addAll(personnages.map { it.toMutableList() })
+//        } else {
+//            throw IllegalArgumentException("La grille doit être une liste de 4 listes, chacune contenant 6 personnages.")
+//        }
+//    }
+//
+//    fun getElement(row: Int, col: Int): info.but1.sae2025.data.Personnage? {
+//        return if (row in 0 until 4 && col in 0 until 6) {
+//            grille[row][col]
+//        } else {
+//            null
+//        }
+//    }
+//}

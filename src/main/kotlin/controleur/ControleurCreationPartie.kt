@@ -4,7 +4,6 @@ import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import javafx.scene.Scene
 import javafx.stage.Stage
-import modele.GrillePersonnageV2
 import modele.ModelePartie
 import vue.AccueilVue
 import vue.PartieVue
@@ -34,7 +33,7 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene
             print("créer un joueur")
         }
         primaryStage.scene = nouvScene
-        model.grillePersonnage = GrillePersonnageV2(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
-        model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
+        model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
+        partievue.creerGrille(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
     }
 }
