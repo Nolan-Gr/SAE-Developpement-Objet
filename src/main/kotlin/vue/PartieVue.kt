@@ -178,4 +178,18 @@ class PartieVue : HBox() {
         selectionMode = true
         instructionLabel.text = "Cliquez sur un personnage pour le sélectionner"
     }
+
+    fun afficherGrilleAdversaire(grille: List<List<info.but1.sae2025.data.Personnage>>) {
+        // Désactiver complètement le mode sélection
+        selectionMode = false
+        personnageSelectionne = true
+
+        // Recréer la grille
+        creerGrille(grille)
+
+        // Mettre à jour le statut
+        statusLabel.text = "Grille adverse chargée"
+        statusLabel.textFill = Color.PURPLE
+        instructionLabel.isVisible = false
+    }
 }

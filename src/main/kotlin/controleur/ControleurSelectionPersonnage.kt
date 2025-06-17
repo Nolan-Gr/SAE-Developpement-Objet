@@ -10,33 +10,39 @@ class ControleurSelectionPersonnage(private val model: ModelePartie, private val
 
     init {
         vue.setControleurSelection { ligne, colonne ->
-            // Enregistrer le choix du personnage
+            // 1. Enregistrer le choix du personnage
             model.choixPersonnage(ligne, colonne)
 
-            // Mettre à jour la vue
+            // 2. Mettre à jour la vue
             vue.activerModeJeu()
-            vue.updateStatus("Personnage sélectionné. Attente adversaire...", Color.ORANGE)
+            vue.updateStatus("Personnage sélectionné. Synchronisation...", Color.ORANGE)
 
-            // Lancer un thread pour attendre l'adversaire et échanger les grilles
-            val task = object : Task<Void>() {
+            // 3. Lancer la synchronisation
+            val syncTask = object : Task<Void>() {
                 override fun call(): Void? {
                     try {
-                        // Attendre que l'adversaire ait choisi son personnage
-                        model.attentePersoAdversaire()
-
-                        // Récupérer la grille de l'adversaire
-                        val etat = model.server.requeteEtatPartie(model.idPartie)
-                        val idAdversaire = if (etat.idJoueur1 == model.joueur?.idJoueur?.id) etat.idJoueur2 else etat.idJoueur1
-                        val grilleAdversaire = model.server.requeteGrilleJoueur(model.idPartie, idAdversaire)
-
-                        // Mettre à jour l'interface
-                        Platform.runLater {
-                            vue.creerGrille(grilleAdversaire)
-                            vue.updateStatus("Partie commencée! C'est votre tour", Color.GREEN)
-
-                            // Ici vous pouvez ajouter la logique pour déterminer qui commence
-                            // selon les règles de votre jeu
+                        // Attendre que les deux joueurs aient sélectionné
+                        while (!model.verifierSelectionPersonnages()) {
+                            Thread.sleep(1000)
                         }
+
+                        // Récupérer l'ID de l'adversaire
+                        val etat = model.server.requeteEtatPartie(model.idPartie)
+                        val idAdversaire = if (etat.idJoueur1 == model.joueur?.idJoueur?.id)
+                            etat.idJoueur2 else etat.idJoueur1
+
+                        // Échanger les grilles
+                        Platform.runLater {
+                            // Récupérer et afficher la grille de l'adversaire
+                            val grilleAdversaire = model.server.requeteGrilleJoueur(model.idPartie, idAdversaire)
+                            vue.creerGrille(grilleAdversaire)
+
+                            // Déterminer qui commence
+                            val monTour = etat.idJoueurQuestionCourante == model.joueur?.idJoueur?.id
+                            val message = if (monTour) "À vous de jouer!" else "Attente adversaire..."
+                            vue.updateStatus(message, if (monTour) Color.GREEN else Color.ORANGE)
+                        }
+
                     } catch (e: Exception) {
                         Platform.runLater {
                             vue.updateStatus("Erreur: ${e.message}", Color.RED)
@@ -46,7 +52,7 @@ class ControleurSelectionPersonnage(private val model: ModelePartie, private val
                 }
             }
 
-            Thread(task).start()
+            Thread(syncTask).start()
         }
     }
 }

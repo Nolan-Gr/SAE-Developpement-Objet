@@ -46,13 +46,8 @@ class ModelePartie(
         }
     }
 
-    fun attentePersoAdversaire(){ //vérifie si l'adversaire a choisi son perso
-        var adversaireChoisi = false
-        while (!adversaireChoisi){
-            var etat = server.requeteEtatPartie(idPartie)
-            if(etat.etape.name != "INITIALISATION"){
-                adversaireChoisi = true
-            }
+    fun attentePersoAdversaire() {
+        while (server.requeteEtatPartie(idPartie).etape.name == "INITIALISATION") {
             Thread.sleep(1000)
         }
     }
@@ -128,5 +123,10 @@ class ModelePartie(
             return server.requeteGrilleJoueur(idPartie, idAdversaire)
         }
         return null
+    }
+
+    fun verifierSelectionPersonnages(): Boolean {
+        val etat = server.requeteEtatPartie(idPartie)
+        return etat.etape.name != "INITIALISATION"
     }
 }
