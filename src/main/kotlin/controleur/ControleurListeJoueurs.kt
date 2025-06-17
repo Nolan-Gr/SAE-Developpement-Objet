@@ -9,6 +9,9 @@ import javafx.scene.control.*
 import javafx.scene.input.MouseEvent
 import javafx.scene.layout.*
 import javafx.scene.paint.Color
+import javafx.scene.paint.CycleMethod
+import javafx.scene.paint.LinearGradient
+import javafx.scene.paint.Stop
 import javafx.scene.shape.Circle
 import javafx.scene.text.Font
 import javafx.scene.text.FontWeight
@@ -32,41 +35,36 @@ class ControleurListeJoueurs(
 
     private fun afficherListeJoueurs() {
         try {
-            // Récupération de la liste des joueurs depuis le serveur
             val listeJoueurs = modele.server.requeteJoueurs()
 
-            // Création de la fenêtre modale
             val dialog = Stage()
             dialog.initModality(Modality.WINDOW_MODAL)
             dialog.initOwner(primaryStage)
             dialog.title = "Liste des joueurs"
             dialog.isResizable = false
 
-            // Container principal avec gradient background
+            // Arrière-plan principal avec gradient identique à AccueilVue
+            val mainGradient = LinearGradient(
+                0.0, 0.0, 1.0, 1.0, true, CycleMethod.NO_CYCLE,
+                Stop(0.0, Color.web("#667eea")),
+                Stop(1.0, Color.web("#764ba2"))
+            )
             val mainContainer = VBox()
-            mainContainer.style = """
-                -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 10);
-            """.trimIndent()
+            mainContainer.background = Background(BackgroundFill(mainGradient, CornerRadii.EMPTY, Insets.EMPTY))
+            mainContainer.style = "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 10);"
 
-            // Header avec titre stylé
             val headerContainer = createHeader()
-
-            // Container central avec contenu
             val contentContainer = VBox(20.0)
             contentContainer.padding = Insets(30.0, 40.0, 30.0, 40.0)
             contentContainer.alignment = Pos.CENTER
 
-            // Barre de recherche moderne
             val searchContainer = createModernSearchBar()
-
-            // Container pour la liste avec style glassmorphism
             val listContainer = VBox(15.0)
             listContainer.style = """
                 -fx-background-color: rgba(255, 255, 255, 0.15);
-                -fx-background-radius: 20;
+                -fx-background-radius: 25;
                 -fx-border-color: rgba(255, 255, 255, 0.2);
-                -fx-border-radius: 20;
+                -fx-border-radius: 25;
                 -fx-border-width: 1;
                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);
             """.trimIndent()
@@ -75,32 +73,26 @@ class ControleurListeJoueurs(
 
             val listTitle = Label("Joueurs connectés")
             listTitle.style = """
-                -fx-font-size: 18px; 
-                -fx-font-weight: bold; 
+                -fx-font-size: 22px;
+                -fx-font-weight: bold;
                 -fx-text-fill: black;
-                -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 2, 0, 1, 1);
+                -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
             """.trimIndent()
 
             val instructionLabel = Label("💡 Double-cliquez sur un joueur pour vous connecter")
             instructionLabel.style = """
-                -fx-font-size: 12px; 
+                -fx-font-size: 14px;
                 -fx-text-fill: black;
-                -fx-font-style: italic;
                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 1, 0, 1, 1);
             """.trimIndent()
 
-            // Liste personnalisée des joueurs
             val playersScrollPane = createPlayersList(listeJoueurs, dialog)
-
             listContainer.children.addAll(listTitle, instructionLabel, playersScrollPane)
 
-            // Boutons d'action modernes
             val buttonContainer = createActionButtons(dialog, listeJoueurs, playersScrollPane)
-
             contentContainer.children.addAll(searchContainer, listContainer, buttonContainer)
             mainContainer.children.addAll(headerContainer, contentContainer)
 
-            // Configuration de la recherche
             val searchField = searchContainer.children[0] as TextField
             btnRechercher = searchContainer.children[1] as Button
 
@@ -112,7 +104,6 @@ class ControleurListeJoueurs(
                 handleSearch(searchField.text, listeJoueurs, playersScrollPane, dialog)
             }
 
-            // Création de la scène
             val scene = Scene(mainContainer, 550.0, 700.0)
             dialog.scene = scene
             dialog.showAndWait()
@@ -129,17 +120,17 @@ class ControleurListeJoueurs(
 
         val titre = Label("🎮 Liste des Joueurs")
         titre.style = """
-            -fx-font-size: 28px; 
-            -fx-font-weight: bold; 
+            -fx-font-size: 32px;
+            -fx-font-weight: bold;
             -fx-text-fill: black;
-            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 3, 0, 2, 2);
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 4, 0, 3, 3);
         """.trimIndent()
 
         val subtitle = Label("Découvrez qui est en ligne")
         subtitle.style = """
-            -fx-font-size: 14px; 
+            -fx-font-size: 16px;
             -fx-text-fill: black;
-            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 1, 0, 1, 1);
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
         """.trimIndent()
 
         headerContainer.children.addAll(titre, subtitle)
@@ -165,25 +156,7 @@ class ControleurListeJoueurs(
         """.trimIndent()
 
         btnRechercher = Button("Rechercher")
-        btnRechercher.prefHeight = 45.0
-        btnRechercher.prefWidth = 120.0
-        btnRechercher.style = """
-            -fx-background-color: linear-gradient(45deg, #FF6B6B, #FF8E53);
-            -fx-text-fill: black;
-            -fx-background-radius: 25;
-            -fx-font-size: 13px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(255,107,107,0.4), 8, 0, 0, 3);
-        """.trimIndent()
-
-        // Effet hover pour le bouton de recherche
-        btnRechercher.setOnMouseEntered {
-            btnRechercher.style = btnRechercher.style + "-fx-scale-x: 1.05; -fx-scale-y: 1.05;"
-        }
-        btnRechercher.setOnMouseExited {
-            btnRechercher.style = btnRechercher.style.replace("-fx-scale-x: 1.05; -fx-scale-y: 1.05;", "")
-        }
+        setupButtonStyle(btnRechercher, "#FF6B6B", "#FF8E53", 13.0, 120.0, 45.0)
 
         searchContainer.children.addAll(searchField, btnRechercher)
         return searchContainer
@@ -219,6 +192,7 @@ class ControleurListeJoueurs(
                 -fx-font-size: 16px;
                 -fx-text-fill: black;
                 -fx-padding: 20;
+                -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 2, 0, 1, 1);
             """.trimIndent()
             container.children.add(noPlayersLabel)
         } else {
@@ -234,7 +208,6 @@ class ControleurListeJoueurs(
         card.alignment = Pos.CENTER_LEFT
         card.padding = Insets(15.0, 20.0, 15.0, 20.0)
 
-        // Couleurs alternées pour les cartes
         val bgColor = if (index % 2 == 0) "rgba(255, 255, 255, 0.2)" else "rgba(255, 255, 255, 0.15)"
 
         card.style = """
@@ -247,24 +220,19 @@ class ControleurListeJoueurs(
             -fx-cursor: hand;
         """.trimIndent()
 
-        // Avatar coloré
         val avatar = Circle(20.0)
         val colors = listOf("#FF6B6B", "#4ECDC4", "#45B7D1", "#96CEB4", "#FECA57", "#FF9FF3", "#54A0FF")
         avatar.fill = Color.web(colors[idJoueur % colors.size])
         avatar.style = "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 4, 0, 0, 2);"
 
-        // Initiales dans l'avatar
         val initialsContainer = StackPane()
         val initials = Label("?")
         initials.style = "-fx-text-fill: black; -fx-font-weight: bold; -fx-font-size: 14px;"
         initialsContainer.children.addAll(avatar, initials)
 
-        // Informations du joueur
         val infoContainer = VBox(5.0)
         try {
             val joueur = modele.server.requeteJoueur(idJoueur)
-
-            // Utilisation des propriétés Kotlin au lieu de la réflexion
             val nom = joueur.nom
             val prenom = joueur.prenom
 
@@ -282,14 +250,10 @@ class ControleurListeJoueurs(
                 -fx-text-fill: black;
             """.trimIndent()
 
-            // Mettre à jour les initiales
-            val firstInitial = if (prenom.isNotEmpty()) prenom.first().toString() else ""
-            val lastInitial = if (nom.isNotEmpty()) nom.first().toString() else ""
-            initials.text = "$firstInitial$lastInitial".uppercase()
+            initials.text = "${prenom.firstOrNull()?.uppercase() ?: ""}${nom.firstOrNull()?.uppercase() ?: ""}"
 
             infoContainer.children.addAll(nomLabel, idLabel)
 
-            // Gestionnaire de double-clic pour ouvrir la fenêtre de connexion
             card.setOnMouseClicked { event ->
                 if (event.clickCount == 2) {
                     ouvrirFenetreConnexion(nom, prenom, idJoueur, dialog)
@@ -313,7 +277,6 @@ class ControleurListeJoueurs(
             initials.text = "!"
             infoContainer.children.addAll(errorLabel, errorSubLabel)
 
-            // Même pour les joueurs en erreur, on peut essayer de se connecter avec l'ID
             card.setOnMouseClicked { event ->
                 if (event.clickCount == 2) {
                     ouvrirFenetreConnexion("Inconnu", "Inconnu", idJoueur, dialog)
@@ -323,7 +286,6 @@ class ControleurListeJoueurs(
 
         card.children.addAll(initialsContainer, infoContainer)
 
-        // Espacer le contenu à droite
         val spacer = Region()
         HBox.setHgrow(spacer, Priority.ALWAYS)
         card.children.add(spacer)
@@ -347,43 +309,43 @@ class ControleurListeJoueurs(
     }
 
     private fun ouvrirFenetreConnexion(nom: String, prenom: String, idJoueur: Int, parentDialog: Stage) {
-        // Création de la fenêtre de connexion
         val connexionDialog = Stage()
         connexionDialog.initModality(Modality.APPLICATION_MODAL)
         connexionDialog.initOwner(parentDialog)
         connexionDialog.title = "Connexion au joueur"
         connexionDialog.isResizable = false
 
-        // Container principal avec style moderne
+        // Même gradient que l'écran principal
+        val mainGradient = LinearGradient(
+            0.0, 0.0, 1.0, 1.0, true, CycleMethod.NO_CYCLE,
+            Stop(0.0, Color.web("#667eea")),
+            Stop(1.0, Color.web("#764ba2"))
+        )
         val mainContainer = VBox()
-        mainContainer.style = """
-            -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 10);
-        """.trimIndent()
+        mainContainer.background = Background(BackgroundFill(mainGradient, CornerRadii.EMPTY, Insets.EMPTY))
+        mainContainer.style = "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 10);"
 
-        // Header avec titre stylé
         val headerContainer = VBox(15.0)
         headerContainer.padding = Insets(30.0, 40.0, 20.0, 40.0)
         headerContainer.alignment = Pos.CENTER
 
         val titre = Label("🔐 Connexion sécurisée")
         titre.style = """
-            -fx-font-size: 24px; 
-            -fx-font-weight: bold; 
+            -fx-font-size: 24px;
+            -fx-font-weight: bold;
             -fx-text-fill: black;
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 3, 0, 2, 2);
         """.trimIndent()
 
         val subtitle = Label("Entrez la clé de sécurité du joueur")
         subtitle.style = """
-            -fx-font-size: 14px; 
+            -fx-font-size: 14px;
             -fx-text-fill: black;
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 1, 0, 1, 1);
         """.trimIndent()
 
         headerContainer.children.addAll(titre, subtitle)
 
-        // Container pour les informations avec effet glassmorphism
         val infoContainer = VBox(20.0)
         infoContainer.padding = Insets(30.0, 40.0, 30.0, 40.0)
         infoContainer.alignment = Pos.CENTER
@@ -396,7 +358,6 @@ class ControleurListeJoueurs(
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);
         """.trimIndent()
 
-        // Informations du joueur
         val joueurInfoLabel = Label("Connexion à: $prenom $nom (ID: $idJoueur)")
         joueurInfoLabel.style = """
             -fx-font-size: 16px;
@@ -405,7 +366,6 @@ class ControleurListeJoueurs(
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 2, 0, 1, 1);
         """.trimIndent()
 
-        // Champ pour la clé de sécurité
         val cleField = TextField()
         cleField.promptText = "🔑 Clé de sécurité"
         cleField.prefWidth = 300.0
@@ -423,53 +383,16 @@ class ControleurListeJoueurs(
 
         infoContainer.children.addAll(joueurInfoLabel, cleField)
 
-        // Container pour les boutons
         val buttonContainer = HBox(20.0)
         buttonContainer.alignment = Pos.CENTER
         buttonContainer.padding = Insets(20.0, 40.0, 30.0, 40.0)
 
         val btnConnexion = Button("🔗 Se connecter")
-        btnConnexion.prefWidth = 150.0
-        btnConnexion.prefHeight = 45.0
-        btnConnexion.style = """
-            -fx-background-color: linear-gradient(45deg, #11998e, #38ef7d);
-            -fx-text-fill: black;
-            -fx-background-radius: 25;
-            -fx-font-size: 14px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(17,153,142,0.4), 8, 0, 0, 3);
-        """.trimIndent()
+        setupButtonStyle(btnConnexion, "#11998e", "#38ef7d", 14.0, 150.0, 45.0)
 
         val btnAnnuler = Button("❌ Annuler")
-        btnAnnuler.prefWidth = 150.0
-        btnAnnuler.prefHeight = 45.0
-        btnAnnuler.style = """
-            -fx-background-color: linear-gradient(45deg, #FC466B, #3F5EFB);
-            -fx-text-fill: black;
-            -fx-background-radius: 25;
-            -fx-font-size: 14px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(252,70,107,0.4), 8, 0, 0, 3);
-        """.trimIndent()
+        setupButtonStyle(btnAnnuler, "#FC466B", "#3F5EFB", 14.0, 150.0, 45.0)
 
-        // Effets hover
-        btnConnexion.setOnMouseEntered {
-            btnConnexion.style = btnConnexion.style + "-fx-scale-x: 1.05; -fx-scale-y: 1.05;"
-        }
-        btnConnexion.setOnMouseExited {
-            btnConnexion.style = btnConnexion.style.replace("-fx-scale-x: 1.05; -fx-scale-y: 1.05;", "")
-        }
-
-        btnAnnuler.setOnMouseEntered {
-            btnAnnuler.style = btnAnnuler.style + "-fx-scale-x: 1.05; -fx-scale-y: 1.05;"
-        }
-        btnAnnuler.setOnMouseExited {
-            btnAnnuler.style = btnAnnuler.style.replace("-fx-scale-x: 1.05; -fx-scale-y: 1.05;", "")
-        }
-
-        // Gestion des événements
         btnConnexion.setOnAction {
             val cleSecurite = cleField.text.trim()
             if (cleSecurite.isEmpty()) {
@@ -478,22 +401,16 @@ class ControleurListeJoueurs(
             }
 
             try {
-                // Création de l'IdentificationJoueur avec la clé telle quelle (peut être numérique ou alphanumérique)
                 val identificationJoueur = info.but1.sae2025.data.IdentificationJoueur(idJoueur, cleSecurite)
-
-                // Création du joueur avec les informations complètes
                 modele.joueur = JoueurV2(nom, prenom, identificationJoueur)
 
-                // Message de succès dans le terminal
                 println("✅ Connexion réussie au joueur: $prenom $nom")
                 println("   - ID: $idJoueur")
                 println("   - Clé de sécurité: $cleSecurite")
 
-                // Fermeture des fenêtres
                 connexionDialog.close()
                 parentDialog.close()
 
-                // Affichage du message de succès
                 showAlert("Connexion réussie", "Vous êtes maintenant connecté en tant que $prenom $nom")
 
             } catch (e: Exception) {
@@ -507,19 +424,14 @@ class ControleurListeJoueurs(
             println("🚫 Connexion annulée pour le joueur: $prenom $nom (ID: $idJoueur)")
         }
 
-        // Permet de valider avec Entrée
         cleField.setOnAction { btnConnexion.fire() }
 
         buttonContainer.children.addAll(btnConnexion, btnAnnuler)
         mainContainer.children.addAll(headerContainer, infoContainer, buttonContainer)
 
-        // Création de la scène
         val scene = Scene(mainContainer, 450.0, 350.0)
         connexionDialog.scene = scene
-
-        // Focus sur le champ de texte
         cleField.requestFocus()
-
         connexionDialog.showAndWait()
     }
 
@@ -528,45 +440,10 @@ class ControleurListeJoueurs(
         buttonContainer.alignment = Pos.CENTER
 
         btnActualiser = Button("🔄 Actualiser")
-        btnActualiser.prefWidth = 140.0
-        btnActualiser.prefHeight = 45.0
-        btnActualiser.style = """
-            -fx-background-color: linear-gradient(45deg, #4ECDC4, #44A08D);
-            -fx-text-fill: black;
-            -fx-background-radius: 25;
-            -fx-font-size: 13px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(78,205,196,0.4), 8, 0, 0, 3);
-        """.trimIndent()
+        setupButtonStyle(btnActualiser, "#4ECDC4", "#44A08D", 13.0, 140.0, 45.0)
 
         btnFermer = Button("✕ Fermer")
-        btnFermer.prefWidth = 140.0
-        btnFermer.prefHeight = 45.0
-        btnFermer.style = """
-            -fx-background-color: linear-gradient(45deg, #FC466B, #3F5EFB);
-            -fx-text-fill: black;
-            -fx-background-radius: 25;
-            -fx-font-size: 13px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(252,70,107,0.4), 8, 0, 0, 3);
-        """.trimIndent()
-
-        // Effets hover
-        btnActualiser.setOnMouseEntered {
-            btnActualiser.style = btnActualiser.style + "-fx-scale-x: 1.05; -fx-scale-y: 1.05;"
-        }
-        btnActualiser.setOnMouseExited {
-            btnActualiser.style = btnActualiser.style.replace("-fx-scale-x: 1.05; -fx-scale-y: 1.05;", "")
-        }
-
-        btnFermer.setOnMouseEntered {
-            btnFermer.style = btnFermer.style + "-fx-scale-x: 1.05; -fx-scale-y: 1.05;"
-        }
-        btnFermer.setOnMouseExited {
-            btnFermer.style = btnFermer.style.replace("-fx-scale-x: 1.05; -fx-scale-y: 1.05;", "")
-        }
+        setupButtonStyle(btnFermer, "#FC466B", "#3F5EFB", 13.0, 140.0, 45.0)
 
         btnActualiser.setOnAction {
             try {
@@ -584,6 +461,33 @@ class ControleurListeJoueurs(
         return buttonContainer
     }
 
+    private fun setupButtonStyle(button: Button, startColor: String, endColor: String, fontSize: Double, width: Double, height: Double) {
+        val gradient = LinearGradient(
+            0.0, 0.0, 1.0, 1.0, true, CycleMethod.NO_CYCLE,
+            Stop(0.0, Color.web(startColor)),
+            Stop(1.0, Color.web(endColor))
+        )
+
+        button.background = Background(BackgroundFill(gradient, CornerRadii(25.0), Insets.EMPTY))
+        button.textFill = Color.BLACK
+        button.font = Font.font("System", FontWeight.BOLD, fontSize)
+        button.prefWidth = width
+        button.prefHeight = height
+        button.style = """
+            -fx-cursor: hand;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 8, 0, 0, 3);
+        """
+
+        button.setOnMouseEntered {
+            button.scaleX = 1.05
+            button.scaleY = 1.05
+        }
+        button.setOnMouseExited {
+            button.scaleX = 1.0
+            button.scaleY = 1.0
+        }
+    }
+
     private fun handleSearch(searchText: String, listeJoueurs: List<Int>, playersScrollPane: ScrollPane, dialog: Stage) {
         val playersContainer = playersScrollPane.content as VBox
 
@@ -598,12 +502,10 @@ class ControleurListeJoueurs(
         listeJoueurs.forEach { idJoueur ->
             try {
                 val joueur = modele.server.requeteJoueur(idJoueur)
-
-                // Utilisation des propriétés Kotlin au lieu de la réflexion
                 val nom = joueur.nom
                 val prenom = joueur.prenom
 
-                if (idJoueur.toString().contains(searchQuery)) {
+                if (idJoueur.toString().contains(searchQuery)) {  // Added missing closing parenthesis
                     filteredPlayers.add(idJoueur)
                 }
                 else if (prenom.lowercase().contains(searchQuery) ||
@@ -611,7 +513,6 @@ class ControleurListeJoueurs(
                     filteredPlayers.add(idJoueur)
                 }
             } catch (e: Exception) {
-                // Inclusion par ID même en cas d'erreur
                 if (idJoueur.toString().contains(searchQuery)) {
                     filteredPlayers.add(idJoueur)
                 }
@@ -624,10 +525,11 @@ class ControleurListeJoueurs(
             playersContainer.children.clear()
             val notFoundLabel = Label("🔍 Aucun joueur trouvé avec \"$searchText\"")
             notFoundLabel.style = """
-            -fx-font-size: 16px;
-            -fx-text-fill: black;
-            -fx-padding: 20;
-        """.trimIndent()
+                -fx-font-size: 16px;
+                -fx-text-fill: black;
+                -fx-padding: 20;
+                -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 2, 0, 1, 1);
+            """.trimIndent()
             playersContainer.children.add(notFoundLabel)
         }
     }

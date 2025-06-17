@@ -9,11 +9,14 @@ import javafx.scene.Scene
 import javafx.scene.control.*
 import javafx.scene.layout.*
 import javafx.scene.paint.Color
+import javafx.scene.paint.CycleMethod
+import javafx.scene.paint.LinearGradient
+import javafx.scene.paint.Stop
 import javafx.scene.text.Font
 import javafx.scene.text.FontWeight
 import javafx.stage.Stage
 
-class AccueilVue : BorderPane(){
+class AccueilVue : BorderPane() {
 
     // Déclaration des boutons comme propriétés de classe
     val connexionBtn = Button("🎮 Créer joueur")
@@ -24,12 +27,15 @@ class AccueilVue : BorderPane(){
     val nomField = TextField()
     val prenomField = TextField()
 
-    init{
+    init {
         // Arrière-plan principal avec gradient
-        this.style = """
-            -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 10);
-        """
+        val mainGradient = LinearGradient(
+            0.0, 0.0, 1.0, 1.0, true, CycleMethod.NO_CYCLE,
+            Stop(0.0, Color.web("#667eea")),
+            Stop(1.0, Color.web("#764ba2"))
+        )
+        this.background = Background(BackgroundFill(mainGradient, CornerRadii.EMPTY, Insets.EMPTY))
+        this.style = "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 10);"
 
         val topSection = createTopSection()
         val centerContainer = createCenterContainer()
@@ -115,33 +121,8 @@ class AccueilVue : BorderPane(){
         buttonContainer.alignment = Pos.CENTER
 
         // Stylisation des boutons principaux
-        connexionBtn.prefWidth = 180.0
-        connexionBtn.prefHeight = 45.0
-        connexionBtn.style = """
-            -fx-background-color: linear-gradient(45deg, #FF6B6B, #FF8E53);
-            -fx-text-fill: black;
-            -fx-background-radius: 25;
-            -fx-font-size: 13px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(255,107,107,0.4), 8, 0, 0, 3);
-        """
-
-        listeJoueursBtn.prefWidth = 180.0
-        listeJoueursBtn.prefHeight = 45.0
-        listeJoueursBtn.style = """
-            -fx-background-color: linear-gradient(45deg, #4ECDC4, #44A08D);
-            -fx-text-fill: black;
-            -fx-background-radius: 25;
-            -fx-font-size: 13px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(78,205,196,0.4), 8, 0, 0, 3);
-        """
-
-        // Effets hover
-        setupButtonHoverEffects(connexionBtn)
-        setupButtonHoverEffects(listeJoueursBtn)
+        setupButtonStyle(connexionBtn, "#FF6B6B", "#FF8E53", 13.0, 180.0, 45.0)
+        setupButtonStyle(listeJoueursBtn, "#4ECDC4", "#44A08D", 13.0, 180.0, 45.0)
 
         // Ajout des événements
         connexionBtn.setOnAction {
@@ -149,7 +130,11 @@ class AccueilVue : BorderPane(){
         }
 
         listeJoueursBtn.setOnAction {
-            showAlert("Liste des joueurs", "Fonctionnalité de liste des joueurs à implémenter")
+            if (nomField.text.isBlank() || prenomField.text.isBlank()) {
+                showAlert("Erreur", "Veuillez entrer votre nom et prénom avant de voir la liste des joueurs")
+            } else {
+                showAlert("Liste des joueurs", "Fonctionnalité de liste des joueurs à implémenter")
+            }
         }
 
         buttonContainer.children.addAll(connexionBtn, listeJoueursBtn)
@@ -158,6 +143,8 @@ class AccueilVue : BorderPane(){
         container.children.addAll(title, subtitle, inputContainer)
         return container
     }
+
+
 
     private fun createCenterContainer(): HBox {
         val container = HBox(30.0)
@@ -282,19 +269,7 @@ class AccueilVue : BorderPane(){
         topRow.children.add(1, spacer)
 
         val joinButton = Button("🚀 REJOINDRE")
-        joinButton.prefWidth = 350.0
-        joinButton.prefHeight = 35.0
-        joinButton.style = """
-            -fx-background-color: linear-gradient(45deg, #FC466B, #3F5EFB);
-            -fx-text-fill: black;
-            -fx-background-radius: 20;
-            -fx-font-weight: bold;
-            -fx-font-size: 12px;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(252,70,107,0.4), 6, 0, 0, 2);
-        """
-
-        setupButtonHoverEffects(joinButton)
+        setupButtonStyle(joinButton, "#FC466B", "#3F5EFB", 12.0, 350.0, 35.0)
 
         joinButton.setOnAction {
             showAlert("Rejoindre partie", "Rejoindre ${game.name} créée par ${game.creator}")
@@ -338,18 +313,9 @@ class AccueilVue : BorderPane(){
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
         """
 
-        // Stylisation du bouton créer partie
-        creerPartieBtn.prefWidth = 380.0
-        creerPartieBtn.prefHeight = 55.0
-        creerPartieBtn.style = """
-            -fx-background-color: linear-gradient(45deg, #11998e, #38ef7d);
-            -fx-text-fill: black;
-            -fx-background-radius: 28;
-            -fx-font-size: 16px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(17,153,142,0.4), 10, 0, 0, 4);
-        """
+        // Stylisation des boutons
+        setupButtonStyle(creerPartieBtn, "#11998e", "#38ef7d", 16.0, 380.0, 55.0)
+        setupButtonStyle(rejoindrePartieBtn, "#667eea", "#764ba2", 16.0, 380.0, 55.0)
 
         // Stylisation du champ ID
         gameIdField.promptText = "🔢 ID de la partie"
@@ -365,23 +331,6 @@ class AccueilVue : BorderPane(){
             -fx-border-color: transparent;
             -fx-alignment: center;
         """
-
-        // Stylisation du bouton rejoindre
-        rejoindrePartieBtn.prefWidth = 380.0
-        rejoindrePartieBtn.prefHeight = 55.0
-        rejoindrePartieBtn.style = """
-            -fx-background-color: linear-gradient(45deg, #667eea, #764ba2);
-            -fx-text-fill: black;
-            -fx-background-radius: 28;
-            -fx-font-size: 16px;
-            -fx-font-weight: bold;
-            -fx-cursor: hand;
-            -fx-effect: dropshadow(gaussian, rgba(102,126,234,0.4), 10, 0, 0, 4);
-        """
-
-        // Effets hover
-        setupButtonHoverEffects(creerPartieBtn)
-        setupButtonHoverEffects(rejoindrePartieBtn)
 
         // Ajout des événements
         creerPartieBtn.setOnAction {
@@ -402,12 +351,32 @@ class AccueilVue : BorderPane(){
         return container
     }
 
+    private fun setupButtonStyle(button: Button, startColor: String, endColor: String, fontSize: Double, width: Double, height: Double) {
+        val gradient = LinearGradient(
+            0.0, 0.0, 1.0, 1.0, true, CycleMethod.NO_CYCLE,
+            Stop(0.0, Color.web(startColor)),
+            Stop(1.0, Color.web(endColor))
+        )
+
+        button.background = Background(BackgroundFill(gradient, CornerRadii(25.0), Insets.EMPTY))
+        button.textFill = Color.BLACK
+        button.font = Font.font("System", FontWeight.BOLD, fontSize)
+        button.prefWidth = width
+        button.prefHeight = height
+        button.style = """
+            -fx-cursor: hand;
+            -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 8, 0, 0, 3);
+        """
+    }
+
     private fun setupButtonHoverEffects(button: Button) {
         button.setOnMouseEntered {
-            button.style = button.style + "-fx-scale-x: 1.05; -fx-scale-y: 1.05;"
+            button.scaleX = 1.05
+            button.scaleY = 1.05
         }
         button.setOnMouseExited {
-            button.style = button.style.replace("-fx-scale-x: 1.05; -fx-scale-y: 1.05;", "")
+            button.scaleX = 1.0
+            button.scaleY = 1.0
         }
     }
 
