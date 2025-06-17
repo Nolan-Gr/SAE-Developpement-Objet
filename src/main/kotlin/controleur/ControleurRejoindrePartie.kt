@@ -1,6 +1,8 @@
 package controleur
 
 import info.but1.sae2025.exceptions.QuiEstCeException
+import javafx.application.Platform
+import javafx.concurrent.Task
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import javafx.scene.Scene
@@ -25,22 +27,62 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
     }
 
     override fun handle(event : ActionEvent){
-        if (model.server.requeteListePartiesCreees().contains(vue.gameIdField.text.toInt())) {
-            //model.idPartie = vue.gameIdField.text.toInt()
-            println(model.server.requeteEtatPartie(model.idPartie))
-            val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
-            model.server.requeteRejoindrePartie(vue.gameIdField.text.toInt(),idJoueur,model.joueur?.idJoueur?.cle.toString())
-            primaryStage.scene = nouvScene
-            try{
-                model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
-                println(model.server.requeteEtatPartie(model.idPartie))
-                print(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
-                print(model.grillePersonnage)
-            } catch(e : QuiEstCeException) {
-                print("serveur")
+        try {
+            val gameId = vue.gameIdField.text.toInt()
+            val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: throw IllegalStateException("Aucun joueur connecté")
+
+            // Vérifier que la partie existe
+            if (!model.server.requeteListePartiesCreees().contains(gameId)) {
+                // Afficher un message d'erreur à l'utilisateur
+                println("Partie inexistante")
+                return
             }
-            print(model.server.requeteEtatPartie(model.idPartie))
-            partievue.creerGrille(model.grillePersonnage)
+
+            // Rejoindre la partie
+            model.server.requeteRejoindrePartie(gameId, idJoueur, model.joueur?.idJoueur?.cle.toString())
+
+            // IMPORTANT: Mettre à jour l'ID de partie dans le modèle
+            model.idPartie = gameId
+
+            // Changer de scène
+            primaryStage.scene = nouvScene
+
+            // Initialiser la grille de jeu dans un thread séparé pour éviter de bloquer l'UI
+            val task = object : Task<Void>() {
+                override fun call(): Void? {
+                    try {
+                        // Attendre que l'adversaire soit prêt (si nécessaire)
+                        model.attenteAdversaire()
+
+                        // Récupérer la grille du joueur
+                        model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie, idJoueur)
+
+                        // Mettre à jour l'interface utilisateur sur le thread JavaFX
+                        Platform.runLater {
+                            partievue.creerGrille(model.grillePersonnage!!)
+                            println("Grille créée pour le joueur $idJoueur")
+                            println("État de la partie: ${model.server.requeteEtatPartie(model.idPartie)}")
+                        }
+
+                    } catch (e: QuiEstCeException) {
+                        Platform.runLater {
+                            println("Erreur serveur: ${e.message}")
+                            // Retourner à l'écran d'accueil en cas d'erreur
+                            // primaryStage.scene = sceneAccueil
+                        }
+                    }
+                    return null
+                }
+            }
+
+            Thread(task).start()
+
+        } catch (e: NumberFormatException) {
+            println("ID de partie invalide")
+        } catch (e: IllegalStateException) {
+            println(e.message)
+        } catch (e: Exception) {
+            println("Erreur inattendue: ${e.message}")
         }
     }
 }
