@@ -13,8 +13,8 @@ import vue.AccueilVue
 import vue.ChargementVue
 import vue.PartieVue
 
-val dimensionx = 800.0
-val dimensiony = 600.0
+val dimensionx = 1000.0
+val dimensiony = 800.0
 
 class MainQuiEstCe: Application() {
     override fun start(primaryStage: Stage) {
