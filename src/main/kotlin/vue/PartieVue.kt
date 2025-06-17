@@ -39,13 +39,12 @@ class PartieVue : HBox() {
     private var personnageSelectionne = false
     private var controleurSelection: ((Int, Int) -> Unit)? = null
 
-    // Ajout d'un label de statut pour informer l'utilisateur
+    // Label pour le statut et les instructions
     private val statusLabel = Label("Initialisation...").apply {
         font = Font.font("Arial", FontWeight.BOLD, 14.0)
         textFill = Color.BLUE
     }
 
-    // Label pour les instructions de sélection
     private val instructionLabel = Label("Cliquez sur un personnage pour le sélectionner").apply {
         font = Font.font("Arial", FontWeight.NORMAL, 12.0)
         textFill = Color.DARKBLUE
@@ -57,144 +56,95 @@ class PartieVue : HBox() {
         this.padding = Insets(20.0)
         this.style = "-fx-background-color: #f0f0f0;"
 
-        // Ajouter les labels de statut et d'instruction en haut
         panneauDroite.children.addAll(statusLabel, instructionLabel)
     }
 
     fun creerGrille(personnages: List<List<info.but1.sae2025.data.Personnage>>): List<List<info.but1.sae2025.data.Personnage>> {
+        // Réinitialiser si en mode jeu
+        if (!selectionMode) {
+            personnageSelectionne = false
+            desactiverClicsGrille()
+        }
 
-        // Nettoyer la grille existante
         gridPane.children.clear()
         gridPane.columnConstraints.clear()
         gridPane.rowConstraints.clear()
 
-        // Mettre à jour le statut
-        statusLabel.text = "Chargement de la grille..."
-        statusLabel.textFill = Color.ORANGE
+        statusLabel.text = if (selectionMode) "Sélectionnez votre personnage" else "Grille chargée"
+        statusLabel.textFill = if (selectionMode) Color.BLUE else Color.GREEN
+        instructionLabel.isVisible = selectionMode
 
-        // Définir les contraintes pour 6 colonnes et 4 lignes
+        // Configuration de la grille
         for (i in 0 until 6) {
-            val columnConstraints = ColumnConstraints()
-            columnConstraints.percentWidth = 100.0 / 6
-            gridPane.columnConstraints.add(columnConstraints)
+            gridPane.columnConstraints.add(ColumnConstraints().apply { percentWidth = 100.0 / 6 })
+        }
+        for (i in 0 until 4) {
+            gridPane.rowConstraints.add(RowConstraints().apply { percentHeight = 100.0 / 4 })
         }
 
-        for (i in 0 until 4) {
-            val rowConstraints = RowConstraints()
-            rowConstraints.percentHeight = 100.0 / 4
-            gridPane.rowConstraints.add(rowConstraints)
-        }
+        // Remplissage de la grille
+        for (i in personnages.indices) {
+            for (j in personnages[i].indices) {
+                val personnage = personnages[i][j]
+                try {
+                    val encode = URLEncoder.encode(personnage.url, "UTF-8")
+                    val imageView = ImageView(Image("http://172.26.69.145:8080/resources/but1/$encode")).apply {
+                        fitWidth = 100.0
+                        fitHeight = 100.0
+                    }
 
-        // Ajouter des images dans la grille
-        var personnagesAjoutes = 0
-        for (i in 0 until 4) {
-            for (j in 0 until 6) {
-                if (i < personnages.size && j < personnages[i].size) {
-                    val personnage = personnages[i][j]
-                    if (personnage != null) {
-                        try {
-                            val encode = URLEncoder.encode(personnage.url, "UTF-8")
-                            val imageview = ImageView(Image("http://172.26.69.145:8080/resources/but1/"+encode))
-                            imageview.fitWidth = 100.0
-                            imageview.fitHeight = 100.0
+                    val container = VBox().apply {
+                        children.addAll(imageView, Label(personnage.prenom ?: ""), Label(personnage.nom ?: ""))
+                        style = "-fx-border-color: lightgray; -fx-border-width: 2;"
 
-                            val container = VBox()
-                            container.children.addAll(
-                                imageview,
-                                Label(personnage.prenom ?: ""),
-                                Label(personnage.nom ?: "")
-                            )
-
-                            // Ajouter la gestion du clic pour la sélection
-                            if (selectionMode) {
-                                container.style = "-fx-border-color: lightgray; -fx-border-width: 2; -fx-cursor: hand;"
-                                container.onMouseClicked = EventHandler<MouseEvent> { event ->
+                        if (selectionMode) {
+                            onMouseClicked = EventHandler { _ ->
+                                if (!personnageSelectionne) {
                                     onPersonnageClick(i, j, personnage, encode)
                                 }
-
-                                // Effet de survol
-                                container.onMouseEntered = EventHandler<MouseEvent> {
-                                    container.style = "-fx-border-color: blue; -fx-border-width: 3; -fx-cursor: hand; -fx-background-color: lightblue;"
-                                }
-                                container.onMouseExited = EventHandler<MouseEvent> {
-                                    if (!personnageSelectionne) {
-                                        container.style = "-fx-border-color: lightgray; -fx-border-width: 2; -fx-cursor: hand;"
-                                    }
+                            }
+                            onMouseEntered = EventHandler {
+                                style = "-fx-border-color: blue; -fx-border-width: 3; -fx-background-color: lightblue;"
+                            }
+                            onMouseExited = EventHandler {
+                                if (!personnageSelectionne) {
+                                    style = "-fx-border-color: lightgray; -fx-border-width: 2;"
                                 }
                             }
-
-                            gridPane.add(container, j, i)
-                            personnagesAjoutes++
-                        } catch (e: Exception) {
-                            println("Erreur lors du chargement de l'image pour ${personnage.prenom} ${personnage.nom}: ${e.message}")
                         }
                     }
+
+                    gridPane.add(container, j, i)
+                } catch (e: Exception) {
+                    println("Erreur chargement image: ${e.message}")
                 }
             }
         }
 
-        // Construire l'interface seulement si ce n'est pas déjà fait
         if (panneauGauche.children.isEmpty()) {
-            val questionContainer = HBox()
-            questionContainer.children.addAll(questionField, sendButton)
+            val questionContainer = HBox(questionField, sendButton)
             panneauGauche.children.addAll(gridPane, questionContainer)
-
-            val guessContainer = HBox()
-            guessContainer.children.addAll(guessButton, neSaisPasButton)
-            val reponseContainer = HBox()
-            reponseContainer.children.addAll(yesButton, noButton)
-
-            // S'assurer que l'image est à la bonne position (après les labels)
-            panneauDroite.children.addAll(imagePerso, guessContainer, historyButton, questionBox, reponseContainer)
-
-            this.children.addAll(panneauGauche, panneauDroite)
-        }
-
-        // Mettre à jour le statut
-        if (selectionMode) {
-            statusLabel.text = "Sélectionnez votre personnage"
-            statusLabel.textFill = Color.BLUE
-            instructionLabel.isVisible = true
-        } else {
-            statusLabel.text = "Grille chargée - $personnagesAjoutes personnages"
-            statusLabel.textFill = Color.GREEN
-            instructionLabel.isVisible = false
+            panneauDroite.children.addAll(imagePerso, HBox(guessButton, neSaisPasButton), historyButton, questionBox, HBox(yesButton, noButton))
+            children.addAll(panneauGauche, panneauDroite)
         }
 
         return personnages
     }
 
     private fun onPersonnageClick(ligne: Int, colonne: Int, personnage: info.but1.sae2025.data.Personnage, encodedUrl: String) {
-        if (!personnageSelectionne && selectionMode) {
-            // Marquer comme sélectionné
-            personnageSelectionne = true
-
-            // Mettre à jour l'image principale
-            updateImagePerso("http://172.26.69.145:8080/resources/but1/$encodedUrl")
-
-            // Mettre à jour le statut
-            statusLabel.text = "Personnage sélectionné: ${personnage.prenom} ${personnage.nom}"
-            statusLabel.textFill = Color.GREEN
-            instructionLabel.text = "En attente de l'adversaire..."
-
-            // Désactiver tous les clics sur la grille
-            desactiverClicsGrille()
-
-            // Appeler le contrôleur pour notifier la sélection
-            controleurSelection?.invoke(ligne, colonne)
-
-            println("Personnage sélectionné: ${personnage.prenom} ${personnage.nom} (${ligne}, ${colonne})")
-        }
+        personnageSelectionne = true
+        updateImagePerso("http://172.26.69.145:8080/resources/but1/$encodedUrl")
+        statusLabel.text = "Personnage sélectionné: ${personnage.prenom} ${personnage.nom}"
+        statusLabel.textFill = Color.GREEN
+        instructionLabel.text = "En attente de l'adversaire..."
+        desactiverClicsGrille()
+        controleurSelection?.invoke(ligne, colonne)
     }
 
     private fun desactiverClicsGrille() {
-        for (node in gridPane.children) {
-            if (node is VBox) {
-                node.onMouseClicked = null
-                node.onMouseEntered = null
-                node.onMouseExited = null
-                node.style = "-fx-border-color: lightgray; -fx-border-width: 1;"
-            }
+        gridPane.children.filterIsInstance<VBox>().forEach {
+            it.onMouseClicked = null
+            it.style = "-fx-border-color: lightgray; -fx-border-width: 1;"
         }
     }
 
@@ -210,27 +160,11 @@ class PartieVue : HBox() {
         this.controleurSelection = controleur
     }
 
-    fun afficherAttenteAdversaire() {
-        statusLabel.text = "En attente de l'adversaire..."
-        statusLabel.textFill = Color.ORANGE
-        instructionLabel.text = "L'adversaire sélectionne son personnage..."
-    }
-
-    fun updateImagePerso(lien : String) {
+    fun updateImagePerso(lien: String) {
         try {
-            val newImagePerso = ImageView(Image(lien)).apply {
-                fitWidth = 150.0
-                fitHeight = 200.0
-                isPreserveRatio = true
-            }
-            // Trouver l'index de l'image dans le panneau droit
-            val imageIndex = panneauDroite.children.indexOfFirst { it is ImageView }
-            if (imageIndex != -1) {
-                panneauDroite.children[imageIndex] = newImagePerso
-                imagePerso = newImagePerso
-            }
+            imagePerso.image = Image(lien)
         } catch (e: Exception) {
-            println("Erreur lors de la mise à jour de l'image: ${e.message}")
+            println("Erreur mise à jour image: ${e.message}")
         }
     }
 
@@ -239,12 +173,9 @@ class PartieVue : HBox() {
         statusLabel.textFill = color
     }
 
-    fun isPersonnageSelectionne(): Boolean {
-        return personnageSelectionne
-    }
-
     fun resetSelection() {
         personnageSelectionne = false
         selectionMode = true
+        instructionLabel.text = "Cliquez sur un personnage pour le sélectionner"
     }
 }

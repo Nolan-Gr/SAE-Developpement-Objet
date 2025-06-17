@@ -71,7 +71,7 @@ class ModelePartie(
     fun attenteQuestion(){ //Permet de contrôler l'attente question de l'adversaire
         var attenteQuestion = true
 
-        while (attenteQuestion) { 
+        while (attenteQuestion) {
             var etat = server.requeteEtatPartie(idPartie)
             if (etat.etape.name != "ATTENTE_QUESTION") {
                 attenteQuestion = false
@@ -121,4 +121,12 @@ class ModelePartie(
         }
     }
 
+    fun recupererGrilleAdversaire(): List<List<Personnage>>? {
+        val etat = server.requeteEtatPartie(idPartie)
+        if (etat.etape.name != "INITIALISATION") {
+            val idAdversaire = if (etat.idJoueur1 == joueur?.idJoueur?.id) etat.idJoueur2 else etat.idJoueur1
+            return server.requeteGrilleJoueur(idPartie, idAdversaire)
+        }
+        return null
+    }
 }
