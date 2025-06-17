@@ -18,6 +18,7 @@ import javafx.stage.Stage
 import modele.ModelePartie
 import vue.AccueilVue
 import vue.ChargementVue
+import vue.FinPartieVue
 import vue.PartieVue
 
 val dimensionx = 1000.0
@@ -50,6 +51,8 @@ class MainQuiEstCe: Application() {
         val boutonnon = partieVue.noButton
         val boutonjesaispas = partieVue.neSaisPasButton
         val boutondeviner = partieVue.guessButton
+        val finpartievue = FinPartieVue()
+        val finpartiescene = Scene(finpartievue,dimensionx,dimensiony)
 
         // Modification: passer chargementScene et partieScene, ainsi que chargementVue
         accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
@@ -63,7 +66,7 @@ class MainQuiEstCe: Application() {
         partieVue.fixeControleurBouton(boutonoui, ControleurOui(partieVue,model))
         partieVue.fixeControleurBouton(boutonnon, ControleurNon(partieVue,model))
         partieVue.fixeControleurBouton(boutonjesaispas, ControleurJeSaisPas(partieVue,model))
-        partieVue.fixeControleurBouton(boutondeviner, ControleurDeviner(partieVue,model))
+        partieVue.fixeControleurBouton(boutondeviner, ControleurDeviner(partieVue,model,finpartiescene,finpartievue,primaryStage))
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }
