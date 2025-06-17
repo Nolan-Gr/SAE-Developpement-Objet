@@ -2,8 +2,12 @@ import controleur.ControleurAnnulerChargement
 import controleur.ControleurCreationJoueur
 import controleur.ControleurCreationPartie
 import controleur.ControleurEnvoyerQuestion
+import controleur.ControleurGetQuestion
+import controleur.ControleurGetReponse
 //import controleur.ControleurEnvoyerQuestion
 import controleur.ControleurListeJoueurs
+import controleur.ControleurNon
+import controleur.ControleurOui
 import controleur.ControleurRejoindrePartie
 import info.but1.sae2025.QuiEstCeClient
 import javafx.application.Application
@@ -38,6 +42,10 @@ class MainQuiEstCe: Application() {
         val boutonListeJoueurs = accueilVue.listeJoueursBtn
         val boutonrejoindrepartie = accueilVue.rejoindrePartieBtn
         val boutonenvoyer = partieVue.sendButton
+        val boutonreponse = partieVue.getreponse
+        val boutonquestion = partieVue.getquestion
+        val boutonoui = partieVue.yesButton
+        val boutonnon = partieVue.noButton
 
         // Modification: passer chargementScene et partieScene, ainsi que chargementVue
         accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
@@ -46,6 +54,10 @@ class MainQuiEstCe: Application() {
         accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
         chargementVue.fixeControleurBouton(boutonannuler, ControleurAnnulerChargement(chargementVue,model,sceneaccueil,primaryStage))
         partieVue.fixeControleurBouton(boutonenvoyer, ControleurEnvoyerQuestion(partieVue,model))
+        partieVue.fixeControleurBouton(boutonquestion, ControleurGetQuestion(partieVue,model))
+        partieVue.fixeControleurBouton(boutonreponse, ControleurGetReponse(partieVue,model))
+        partieVue.fixeControleurBouton(boutonoui, ControleurOui(partieVue,model))
+        partieVue.fixeControleurBouton(boutonnon, ControleurNon(partieVue,model))
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }

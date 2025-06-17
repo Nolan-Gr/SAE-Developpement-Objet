@@ -18,11 +18,13 @@ import java.net.URLEncoder
 class PartieVue : HBox() {
 
     val sendButton = Button("Envoyer")
-    private val yesButton = Button("Oui")
-    private val noButton = Button("Non")
+    val yesButton = Button("Oui")
+    val noButton = Button("Non")
     private val guessButton = Button("Devinez personnage")
     private val neSaisPasButton = Button("Je ne sais pas")
     private val historyButton = Button("Voir historique")
+    val getreponse = Button("VoirReponse")
+    val getquestion = Button("VoirQuestion")
     private var imagePerso = ImageView(Image("http://172.26.69.145:8080/resources/but1/IUT_Nantes.jpg")).apply {
         fitWidth = 150.0
         fitHeight = 200.0
@@ -125,7 +127,7 @@ class PartieVue : HBox() {
         if (panneauGauche.children.isEmpty()) {
             val questionContainer = HBox(questionField, sendButton)
             panneauGauche.children.addAll(gridPane, questionContainer)
-            panneauDroite.children.addAll(imagePerso, HBox(guessButton, neSaisPasButton), historyButton, questionBox, HBox(yesButton, noButton))
+            panneauDroite.children.addAll(imagePerso, HBox(guessButton, neSaisPasButton), historyButton, questionBox, getreponse, getquestion, HBox(yesButton, noButton))
             children.addAll(panneauGauche, panneauDroite)
         }
 
