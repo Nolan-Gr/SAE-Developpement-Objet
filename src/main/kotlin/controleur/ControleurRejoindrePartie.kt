@@ -6,18 +6,21 @@ import javafx.scene.Scene
 import javafx.stage.Stage
 import modele.ModelePartie
 import vue.AccueilVue
+import vue.PartieVue
 
-class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScene : Scene, primaryStage : Stage) : EventHandler<ActionEvent> {
+class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScene : Scene, primaryStage : Stage, partievue : PartieVue) : EventHandler<ActionEvent> {
     private val vue : AccueilVue
     private val model : ModelePartie
     private val nouvScene : Scene
     private val primaryStage : Stage
+    private val partievue : PartieVue
 
     init {
         this.vue = vue
         this.model = model
         this.nouvScene = nouvScene
         this.primaryStage = primaryStage
+        this.partievue = partievue
     }
 
     override fun handle(event : ActionEvent){
@@ -26,6 +29,8 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, nouvScen
             val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
             model.server.requeteRejoindrePartie(vue.gameIdField.text.toInt(),idJoueur,model.joueur?.idJoueur?.cle.toString())
             primaryStage.scene = nouvScene
+            var grille = partievue.creerGrille()
+            model.grillePersonnage = grille
             print(model.idPartie)
             print(model.joueur)
             print(model.grillePersonnage)
