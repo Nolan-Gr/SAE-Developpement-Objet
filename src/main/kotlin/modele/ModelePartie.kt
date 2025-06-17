@@ -35,17 +35,79 @@ class ModelePartie(
         return historiqueQuestion
     }
 
-    /**fun devinePersonnage(joueur :  JoueurV2,nom : String) : Boolean {
-    val etat = server.requeteEtatPartie(idPartie)
-    if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == joueur.idJoueur.id) {
-    val coord = grillePersonnage?.getGrille()
-
-    return server.requeteTrouve(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle,ligne,colonne)
-    } else {
-    throw QuiEstCeException("pas en attente de réflexion")
+    fun devinePersonnage(joueur :  JoueurV2, ligne: Int, colonne: Int) : Boolean {
+        val etat = server.requeteEtatPartie(idPartie)
+        if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == joueur.idJoueur.id) {
+            return server.requeteTrouve(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle, ligne, colonne)
+        } else {
+            throw QuiEstCeException("pas en attente de réflexion")
+        }
     }
 
-    }**/
+    fun attentePersoAdversaire(){ //vérifie si l'adversaire a choisi son perso
+        var adversaireChoisi = false
+        while (!adversaireChoisi){
+            var etat = server.requeteEtatPartie(idPartie)
+            if(etat.etape.name != "INITIALISATION"){
+                adversaireChoisi = true
+            }
+            Thread.sleep(1000)
+        }
+    }
 
-//ptet faire des fonctions pour attendre certaines actions du joueur2 (plutôt du bonus)
+    fun attenteAdversaire(){ //vérifie si un adversaire est trouvé
+        var attenteAdversaire = true
+        while(attenteAdversaire){
+            var etat = server.requeteEtatPartie(idPartie)
+            if(etat.idJoueur2 != -1){
+                attenteAdversaire = false
+            }
+            Thread.sleep(1000)
+        }
+    }
+
+    fun attenteQuestion(){ //Permet de contrôler l'attente question de l'adversaire
+        var attenteQuestion = true
+
+        while (attenteQuestion) { 
+            var etat = server.requeteEtatPartie(idPartie)
+            if (etat.etape.name != "ATTENTE_QUESTION") {
+                attenteQuestion = false
+            }
+            Thread.sleep(1000)
+        }
+    }
+
+    fun attenteReponse(){ //Permet de contrôler l'attente réponse de l'adversaire
+        var atttenteReponse = true
+
+        while (atttenteReponse) {
+            var etat = server.requeteEtatPartie(idPartie)
+            if (etat.etape.name != "ATTENTE_REPONSE") {
+                atttenteReponse = false
+            }
+            Thread.sleep(1000)
+        }
+    }
+
+    fun attenteAdversaireReflexion() { //Permet de contrôler l'attente réflexion de l'adversaire
+        var adversaireReflexion = true
+
+        while (adversaireReflexion) {
+            var etat = server.requeteEtatPartie(idPartie)
+
+            if (etat.etape.name != "ATTENTE_REFLEXION") {
+                adversaireReflexion = false
+            }
+            Thread.sleep(1000)
+        }
+    }
+
+    fun verifTerminee(): Boolean{ //vérifie si la partie est terminée
+        var etat = server.requeteEtatPartie(idPartie)
+        if (etat.etape.name == "TERMINEE") {
+            return true
+        }
+        return false
+    }
 }
