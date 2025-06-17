@@ -1,6 +1,7 @@
 import controleur.ControleurAnnulerChargement
 import controleur.ControleurCreationJoueur
 import controleur.ControleurCreationPartie
+import controleur.ControleurEnvoyerQuestion
 //import controleur.ControleurEnvoyerQuestion
 import controleur.ControleurListeJoueurs
 import controleur.ControleurRejoindrePartie
@@ -36,7 +37,7 @@ class MainQuiEstCe: Application() {
         val boutoncreationjoueur = accueilVue.connexionBtn
         val boutonListeJoueurs = accueilVue.listeJoueursBtn
         val boutonrejoindrepartie = accueilVue.rejoindrePartieBtn
-        //val boutonenvoyer = partieVue.sendButton
+        val boutonenvoyer = partieVue.sendButton
 
         // Modification: passer chargementScene et partieScene, ainsi que chargementVue
         accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
@@ -44,7 +45,7 @@ class MainQuiEstCe: Application() {
         accueilVue.fixeControleurBouton(boutonListeJoueurs, ControleurListeJoueurs(model, primaryStage))
         accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
         chargementVue.fixeControleurBouton(boutonannuler, ControleurAnnulerChargement(chargementVue,model,sceneaccueil,primaryStage))
-        //partieVue.fixeControleurBouton(boutonenvoyer, ControleurEnvoyerQuestion(partieVue,model))
+        partieVue.fixeControleurBouton(boutonenvoyer, ControleurEnvoyerQuestion(partieVue,model))
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }

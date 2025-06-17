@@ -1,5 +1,6 @@
 package vue
 
+import javafx.event.ActionEvent
 import javafx.geometry.Insets
 import javafx.scene.control.Button
 import javafx.scene.control.TextField
@@ -16,7 +17,7 @@ import java.net.URLEncoder
 
 class PartieVue : HBox() {
 
-    private val sendButton = Button("Envoyer")
+    val sendButton = Button("Envoyer")
     private val yesButton = Button("Oui")
     private val noButton = Button("Non")
     private val guessButton = Button("Devinez personnage")
@@ -30,8 +31,8 @@ class PartieVue : HBox() {
     private val panneauGauche = VBox()
     private val panneauDroite = VBox()
 
-    private val questionField = TextField()
-    private val questionBox = TextField()
+    var questionField = TextField()
+    val questionBox = TextField()
     val gridPane = GridPane()
 
     // Variables pour la gestion de la sélection
@@ -192,4 +193,9 @@ class PartieVue : HBox() {
         statusLabel.textFill = Color.PURPLE
         instructionLabel.isVisible = false
     }
+
+    fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
+        bouton.onAction = action
+    }
+
 }
