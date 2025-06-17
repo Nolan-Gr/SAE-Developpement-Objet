@@ -1,5 +1,7 @@
 package controleur
 
+import javafx.application.Platform
+import javafx.concurrent.Task
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import javafx.scene.Scene
@@ -24,18 +26,58 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, nouvScene
     }
 
     override fun handle(event : ActionEvent){
-        val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
-        try{
-            model.idPartie = model.server.requeteCreationPartie(idJoueur,model.joueur?.idJoueur?.cle.toString())
-            println(model.idPartie)
-            print(idJoueur)
-        } catch(e : IllegalArgumentException) {
-            print("créer un joueur")
+        try {
+            val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: throw IllegalStateException("Aucun joueur connecté")
+
+            // Créer la partie
+            model.idPartie = model.server.requeteCreationPartie(idJoueur, model.joueur?.idJoueur?.cle.toString())
+            println("Partie créée avec l'ID: ${model.idPartie}")
+
+            // Changer de scène (écran de chargement)
+            primaryStage.scene = nouvScene
+
+            // Initialiser la partie dans un thread séparé
+            val task = object : Task<Void>() {
+                override fun call(): Void? {
+                    try {
+                        // Attendre qu'un adversaire rejoigne la partie
+                        println("En attente d'un adversaire...")
+                        model.attenteAdversaire()
+                        println("Adversaire trouvé !")
+
+                        // Récupérer la grille du joueur
+                        model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie, idJoueur)
+
+                        // Mettre à jour l'interface utilisateur sur le thread JavaFX
+                        Platform.runLater {
+                            partievue.creerGrille(model.grillePersonnage!!)
+                            println("Grille créée pour le créateur de la partie")
+                            println("État de la partie: ${model.server.requeteEtatPartie(model.idPartie)}")
+
+                            // Optionnel: changer automatiquement vers la scène de jeu
+                            // si vous voulez passer directement du chargement au jeu
+                            // primaryStage.scene = partieScene
+                        }
+
+                    } catch (e: Exception) {
+                        Platform.runLater {
+                            println("Erreur lors de l'initialisation: ${e.message}")
+                            // Gérer l'erreur (retour à l'accueil, message d'erreur, etc.)
+                        }
+                    }
+                    return null
+                }
+            }
+
+            Thread(task).start()
+
+        } catch (e: IllegalStateException) {
+            println(e.message)
+        } catch (e: IllegalArgumentException) {
+            println("Erreur: Veuillez d'abord créer un joueur")
+            // Optionnel: afficher un message à l'utilisateur
+        } catch (e: Exception) {
+            println("Erreur inattendue: ${e.message}")
         }
-        primaryStage.scene = nouvScene
-        model.grillePersonnage = model.server.requeteGrilleJoueur(model.idPartie,idJoueur)
-        print(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
-        print(model.grillePersonnage)
-        partievue.creerGrille(model.server.requeteGrilleJoueur(model.idPartie,idJoueur))
     }
 }
