@@ -14,10 +14,11 @@ class ModelePartie(
 
     var historiqueQuestion: MutableList<String> = mutableListOf()
 
-    fun donnerReponse(joueur: JoueurV2, reponse: String) {
+    fun donnerReponse(joueur: JoueurV2?, reponse: String) {
         val etat = server.requeteEtatPartie(idPartie)
-        if (etat.etape.name == "ATTENTE_REPONSE" && etat.idJoueurReponseCourante == joueur.idJoueur.id) {
-            server.requeteDonnerReponse(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle, reponse)
+        val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
+        if (etat.etape.name == "ATTENTE_REPONSE" && etat.idJoueurReponseCourante == idJoueur) {
+            server.requeteDonnerReponse(idPartie, idJoueur, joueur?.idJoueur?.cle.toString(), reponse)
         } else {
             throw QuiEstCeException("ce n'est pas à votre tour de répondre")
         }
@@ -38,10 +39,11 @@ class ModelePartie(
         return historiqueQuestion
     }
 
-    fun devinePersonnage(joueur :  JoueurV2, ligne: Int, colonne: Int) : Boolean {
+    fun devinePersonnage(joueur :  JoueurV2?, ligne: Int, colonne: Int) : Boolean {
         val etat = server.requeteEtatPartie(idPartie)
-        if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == joueur.idJoueur.id) {
-            return server.requeteTrouve(idPartie, joueur.idJoueur.id, joueur.idJoueur.cle, ligne, colonne)
+        val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
+        if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == idJoueur) {
+            return server.requeteTrouve(idPartie, idJoueur, joueur?.idJoueur?.cle.toString(), ligne, colonne)
         } else {
             throw QuiEstCeException("pas en attente de réflexion")
         }
@@ -112,5 +114,13 @@ class ModelePartie(
             return true
         }
         return false
+    }
+
+    fun choixPersonnage(ligne : Int, colonne: Int) {
+        val etat = server.requeteEtatPartie(idPartie)
+        val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
+        if (etat.etape.name == "INITIALISATION") {
+            server.requeteChoixPersonnage(idPartie,idJoueur,joueur?.idJoueur?.cle.toString(),ligne,colonne)
+        }
     }
 }

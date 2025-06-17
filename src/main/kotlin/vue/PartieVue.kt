@@ -17,11 +17,12 @@ import java.net.URLEncoder
 class PartieVue : HBox() {
 
     val sendButton = Button("Envoyer")
-    private val yesButton = Button("Oui")
-    private val noButton = Button("Non")
+    val yesButton = Button("Oui")
+    val noButton = Button("Non")
     private val guessButton = Button("Devinez personnage")
     private val neSaisPasButton = Button("Je ne sais pas")
     private val historyButton = Button("Voir historique")
+    val choixpersonnage = Button("Choisir un personnage")
     private var imagePerso = ImageView(Image("http://172.26.69.145:8080/resources/but1/IUT_Nantes.jpg")).apply {
         fitWidth = 150.0
         fitHeight = 200.0
@@ -113,7 +114,7 @@ class PartieVue : HBox() {
             val guessContainer = HBox()
             guessContainer.children.addAll(guessButton, neSaisPasButton)
             val reponseContainer = HBox()
-            reponseContainer.children.addAll(yesButton, noButton)
+            reponseContainer.children.addAll(yesButton, noButton, choixpersonnage)
 
             // S'assurer que l'image est à la bonne position (après le label de statut)
             panneauDroite.children.addAll(imagePerso, guessContainer, historyButton, questionBox, reponseContainer)

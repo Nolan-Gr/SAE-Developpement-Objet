@@ -18,7 +18,6 @@ class ControleurEnvoyerQuestion(vue : PartieVue, model : ModelePartie) : EventHa
 
     override fun handle(event : ActionEvent){
         val question = vue.questionField.text
-        val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
         model.poserQuestion(model.joueur,question)
         print(model.server.requeteEtatPartie(model.idPartie))
     }
