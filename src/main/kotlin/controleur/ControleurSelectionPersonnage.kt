@@ -5,6 +5,7 @@ import javafx.concurrent.Task
 import javafx.scene.paint.Color
 import modele.ModelePartie
 import vue.PartieVue
+import ControleurSelectionnerPerso
 
 class ControleurSelectionPersonnage(private val model: ModelePartie, private val vue: PartieVue) {
 
