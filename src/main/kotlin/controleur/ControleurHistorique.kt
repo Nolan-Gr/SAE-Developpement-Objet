@@ -18,7 +18,7 @@ class ControleurHistorique(vue : PartieVue, model : ModelePartie) : EventHandler
     override fun handle(event : ActionEvent){
         vue.labelhistorique.text = ""
         for (i in 0 until model.historiqueQuestion.size){
-            vue.labelhistorique.text = vue.labelhistorique.text + model.historiqueQuestion[i]
+            vue.labelhistorique.text = vue.labelhistorique.text + model.historiqueQuestion[i] + "\n"
         }
         println(model.server.requeteEtatPartie(model.idPartie))
     }
