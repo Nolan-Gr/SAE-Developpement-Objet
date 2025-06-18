@@ -1,5 +1,6 @@
 package vue
 
+import controleur.ControleurPerdant
 import javafx.event.ActionEvent
 import javafx.geometry.Insets
 import javafx.scene.control.Button
@@ -213,5 +214,4 @@ class PartieVue : HBox() {
             }
         }
     }
-
 }

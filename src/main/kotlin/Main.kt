@@ -12,6 +12,7 @@ import controleur.ControleurListeJoueurs
 import controleur.ControleurListeParties
 import controleur.ControleurNon
 import controleur.ControleurOui
+import controleur.ControleurPerdant
 import controleur.ControleurRejoindrePartie
 import controleur.ControleurRetourMenu
 import info.but1.sae2025.QuiEstCeClient
@@ -62,10 +63,10 @@ class MainQuiEstCe: Application() {
         val boutonhistorique = partieVue.historyButton
 
         // Modification: passer chargementScene et partieScene, ainsi que chargementVue
-        accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
+        accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue, finpartiescene))
         accueilVue.fixeControleurBouton(boutoncreationjoueur, ControleurCreationJoueur(accueilVue,model))
         accueilVue.fixeControleurBouton(boutonListeJoueurs, ControleurListeJoueurs(model, primaryStage))
-        accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))
+        accueilVue.fixeControleurBouton(boutonrejoindrepartie, ControleurRejoindrePartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue,finpartiescene))
         chargementVue.fixeControleurBouton(boutonannuler, ControleurAnnulerChargement(chargementVue,model,sceneaccueil,primaryStage))
         partieVue.fixeControleurBouton(boutonenvoyer, ControleurEnvoyerQuestion(partieVue,model))
         partieVue.fixeControleurBouton(boutonquestion, ControleurGetQuestion(partieVue,model))
@@ -78,7 +79,7 @@ class MainQuiEstCe: Application() {
         finpartievue.fixeControleurBouton(boutonmenu, ControleurRetourMenu(finpartievue,model,sceneaccueil,accueilVue,primaryStage))
         accueilVue.fixeControleurBouton(boutonActualiserParties, ControleurListeParties(accueilVue, model))
         controleurListeParties.handle(null)
-
+        ControleurPerdant(partieVue,model,finpartiescene,primaryStage)
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }

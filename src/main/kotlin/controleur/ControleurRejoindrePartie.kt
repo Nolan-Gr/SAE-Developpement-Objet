@@ -12,7 +12,7 @@ import vue.AccueilVue
 import vue.ChargementVue
 import vue.PartieVue
 
-class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, chargementScene : Scene, partieScene : Scene, primaryStage : Stage, chargementVue : ChargementVue, partievue : PartieVue) : EventHandler<ActionEvent> {
+class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, chargementScene : Scene, partieScene : Scene, primaryStage : Stage, chargementVue : ChargementVue, partievue : PartieVue, nouvScene : Scene) : EventHandler<ActionEvent> {
     private val vue : AccueilVue
     private val model : ModelePartie
     private val chargementScene : Scene
@@ -20,6 +20,7 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, chargeme
     private val primaryStage : Stage
     private val chargementVue : ChargementVue
     private val partievue : PartieVue
+    private val nouvScene : Scene
 
     init {
         this.vue = vue
@@ -29,6 +30,7 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, chargeme
         this.primaryStage = primaryStage
         this.chargementVue = chargementVue
         this.partievue = partievue
+        this.nouvScene = nouvScene
     }
 
     override fun handle(event : ActionEvent){
@@ -74,7 +76,7 @@ class ControleurRejoindrePartie(vue : AccueilVue, model : ModelePartie, chargeme
                             partievue.creerGrille(model.grillePersonnage!!)
 
                             // Configurer le contrôleur de sélection
-                            val controleurSelection = ControleurSelectionPersonnage(model, partievue)
+                            val controleurSelection = ControleurSelectionPersonnage(model, partievue, nouvScene, primaryStage)
 
                             println("Grille créée pour le joueur $idJoueur")
                             println("État de la partie: ${model.server.requeteEtatPartie(model.idPartie)}")

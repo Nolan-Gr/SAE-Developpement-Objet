@@ -1,20 +1,26 @@
 import javafx.event.EventHandler
+import javafx.scene.Scene
 import javafx.scene.input.MouseButton
 import javafx.scene.input.MouseEvent
 import javafx.scene.layout.GridPane
 import javafx.scene.layout.VBox
 import javafx.scene.paint.Color
+import javafx.stage.Stage
 import modele.ModelePartie
 import vue.PartieVue
 import java.net.URLEncoder
 
-class ControleurSelectionnerPerso(vue: PartieVue, model: ModelePartie) : EventHandler<MouseEvent> {
+class ControleurSelectionnerPerso(vue: PartieVue, model: ModelePartie, nouvScene : Scene, primaryStage : Stage) : EventHandler<MouseEvent> {
     private val vue: PartieVue
     private val model: ModelePartie
+    private val nouvScene : Scene
+    private val primaryStage : Stage
 
     init {
         this.vue = vue
         this.model = model
+        this.nouvScene = nouvScene
+        this.primaryStage = primaryStage
     }
 
     override fun handle(event: MouseEvent) {
@@ -58,6 +64,10 @@ class ControleurSelectionnerPerso(vue: PartieVue, model: ModelePartie) : EventHa
                 rowIndex,
                 colIndex
             )
+        }
+
+        if (model.server.requeteEtatPartie(model.idPartie).etape.name == "TERMINEE") {
+            primaryStage.scene = nouvScene
         }
     }
 }
