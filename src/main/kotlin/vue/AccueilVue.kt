@@ -18,7 +18,6 @@ import javafx.stage.Stage
 
 class AccueilVue : BorderPane() {
 
-    // Déclaration des boutons comme propriétés de classe
     val connexionBtn = Button("🎮 Créer joueur")
     val creerPartieBtn = Button("🎯 Créer une partie")
     val rejoindrePartieBtn = Button("🚀 Rejoindre une partie")
@@ -28,12 +27,10 @@ class AccueilVue : BorderPane() {
     val nomField = TextField()
     val prenomField = TextField()
 
-    // Container pour les parties (ajouté)
     private lateinit var gamesListContainer: VBox
     private lateinit var gamesScrollPane: ScrollPane
 
     init {
-        // Arrière-plan principal avec gradient
         val mainGradient = LinearGradient(
             0.0, 0.0, 1.0, 1.0, true, CycleMethod.NO_CYCLE,
             Stop(0.0, Color.web("#667eea")),
@@ -54,7 +51,6 @@ class AccueilVue : BorderPane() {
         container.alignment = Pos.CENTER
         container.padding = Insets(50.0, 20.0, 30.0, 20.0)
 
-        // Titre principal avec effet de texte
         val title = Label("🎭 Qui est-ce ?")
         title.style = """
             -fx-font-size: 52px;
@@ -70,7 +66,6 @@ class AccueilVue : BorderPane() {
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
         """
 
-        // Container pour les champs de saisie avec effet glassmorphism
         val inputContainer = VBox(20.0)
         inputContainer.alignment = Pos.CENTER
         inputContainer.padding = Insets(30.0, 40.0, 30.0, 40.0)
@@ -94,7 +89,6 @@ class AccueilVue : BorderPane() {
         val textFieldContainer = HBox(15.0)
         textFieldContainer.alignment = Pos.CENTER
 
-        // Stylisation des champs de texte
         nomField.prefWidth = 200.0
         nomField.prefHeight = 45.0
         nomField.promptText = "📝 Nom"
@@ -125,11 +119,9 @@ class AccueilVue : BorderPane() {
         val buttonContainer = HBox(15.0)
         buttonContainer.alignment = Pos.CENTER
 
-        // Stylisation des boutons principaux
         setupButtonStyle(connexionBtn, "#FF6B6B", "#FF8E53", 13.0, 180.0, 45.0)
         setupButtonStyle(listeJoueursBtn, "#4ECDC4", "#44A08D", 13.0, 180.0, 45.0)
 
-        // Ajout des événements
         connexionBtn.setOnAction {
             showAlert("Connexion", "Fonctionnalité de connexion à implémenter")
         }
@@ -170,7 +162,6 @@ class AccueilVue : BorderPane() {
         val container = VBox(20.0)
         container.alignment = Pos.CENTER
 
-        // Container principal avec glassmorphism
         val gamesContainer = VBox(20.0)
         gamesContainer.style = """
             -fx-background-color: rgba(255, 255, 255, 0.15);
@@ -183,7 +174,6 @@ class AccueilVue : BorderPane() {
         gamesContainer.padding = Insets(25.0)
         gamesContainer.alignment = Pos.CENTER
 
-        // Header avec titre et bouton actualiser
         val headerContainer = HBox(20.0)
         headerContainer.alignment = Pos.CENTER_LEFT
 
@@ -195,7 +185,6 @@ class AccueilVue : BorderPane() {
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
         """
 
-        // Stylisation du bouton actualiser
         setupButtonStyle(actualiserPartiesBtn, "#17a2b8", "#138496", 12.0, 120.0, 35.0)
 
         val spacer = Region()
@@ -206,7 +195,6 @@ class AccueilVue : BorderPane() {
         gamesListContainer = VBox(12.0)
         gamesListContainer.padding = Insets(10.0)
 
-        // Initialisation avec des parties par défaut (sera remplacé par les vraies données)
         initialiserPartiesParDefaut()
 
         gamesScrollPane.content = gamesListContainer
@@ -239,7 +227,6 @@ class AccueilVue : BorderPane() {
         }
     }
 
-    // Nouvelle méthode pour mettre à jour les parties disponibles
     fun mettreAJourPartiesDisponibles(partiesIds: List<Int>) {
         gamesListContainer.children.clear()
 
@@ -325,7 +312,6 @@ class AccueilVue : BorderPane() {
 
         card.children.addAll(topRow, joinButton)
 
-        // Effet hover sur la carte
         card.setOnMouseEntered {
             card.style = card.style.replace(bgColor, "rgba(255, 255, 255, 0.25)")
         }
@@ -344,7 +330,6 @@ class AccueilVue : BorderPane() {
         val container = VBox(20.0)
         container.alignment = Pos.CENTER
 
-        // Container principal avec glassmorphism
         val actionsContainer = VBox(25.0)
         actionsContainer.style = """
             -fx-background-color: rgba(255, 255, 255, 0.15);
@@ -365,11 +350,9 @@ class AccueilVue : BorderPane() {
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
         """
 
-        // Stylisation des boutons
         setupButtonStyle(creerPartieBtn, "#11998e", "#38ef7d", 16.0, 380.0, 55.0)
         setupButtonStyle(rejoindrePartieBtn, "#667eea", "#764ba2", 16.0, 380.0, 55.0)
 
-        // Stylisation du champ ID
         gameIdField.promptText = "🔢 ID de la partie"
         gameIdField.prefWidth = 380.0
         gameIdField.prefHeight = 50.0
@@ -384,7 +367,6 @@ class AccueilVue : BorderPane() {
             -fx-alignment: center;
         """
 
-        // Ajout des événements
         creerPartieBtn.setOnAction {
             showAlert("Créer une partie", "Fonctionnalité de création de partie à implémenter")
         }
@@ -438,7 +420,6 @@ class AccueilVue : BorderPane() {
         alert.headerText = null
         alert.contentText = message
 
-        // Stylisation de l'alerte pour rester cohérent
         val dialogPane = alert.dialogPane
         dialogPane.style = """
             -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);

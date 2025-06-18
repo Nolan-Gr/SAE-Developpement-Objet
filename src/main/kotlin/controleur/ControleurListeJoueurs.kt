@@ -25,7 +25,6 @@ class ControleurListeJoueurs(
     private val primaryStage: Stage
 ) : EventHandler<ActionEvent> {
 
-    private lateinit var btnActualiser: Button
     private lateinit var btnFermer: Button
     private lateinit var btnRechercher: Button
 
@@ -89,7 +88,7 @@ class ControleurListeJoueurs(
             val playersScrollPane = createPlayersList(listeJoueurs, dialog)
             listContainer.children.addAll(listTitle, instructionLabel, playersScrollPane)
 
-            val buttonContainer = createActionButtons(dialog, listeJoueurs, playersScrollPane)
+            val buttonContainer = createActionButtons(dialog)
             contentContainer.children.addAll(searchContainer, listContainer, buttonContainer)
             mainContainer.children.addAll(headerContainer, contentContainer)
 
@@ -435,29 +434,16 @@ class ControleurListeJoueurs(
         connexionDialog.showAndWait()
     }
 
-    private fun createActionButtons(dialog: Stage, listeJoueurs: List<Int>, playersScrollPane: ScrollPane): HBox {
+    private fun createActionButtons(dialog: Stage): HBox {
         val buttonContainer = HBox(15.0)
         buttonContainer.alignment = Pos.CENTER
-
-        btnActualiser = Button("🔄 Actualiser")
-        setupButtonStyle(btnActualiser, "#4ECDC4", "#44A08D", 13.0, 140.0, 45.0)
 
         btnFermer = Button("✕ Fermer")
         setupButtonStyle(btnFermer, "#FC466B", "#3F5EFB", 13.0, 140.0, 45.0)
 
-        btnActualiser.setOnAction {
-            try {
-                val nouvelleListeJoueurs = modele.server.requeteJoueurs()
-                val playersContainer = playersScrollPane.content as VBox
-                updatePlayersList(playersContainer, nouvelleListeJoueurs, dialog)
-            } catch (e: Exception) {
-                showErrorAlert("Erreur", "Impossible d'actualiser la liste des joueurs: ${e.message}")
-            }
-        }
-
         btnFermer.setOnAction { dialog.close() }
 
-        buttonContainer.children.addAll(btnActualiser, btnFermer)
+        buttonContainer.children.addAll(btnFermer)
         return buttonContainer
     }
 
@@ -505,7 +491,7 @@ class ControleurListeJoueurs(
                 val nom = joueur.nom
                 val prenom = joueur.prenom
 
-                if (idJoueur.toString().contains(searchQuery)) {  // Added missing closing parenthesis
+                if (idJoueur.toString().contains(searchQuery)) {
                     filteredPlayers.add(idJoueur)
                 }
                 else if (prenom.lowercase().contains(searchQuery) ||
