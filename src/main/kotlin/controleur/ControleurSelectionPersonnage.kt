@@ -41,6 +41,7 @@ class ControleurSelectionPersonnage(private val model: ModelePartie, private val
                             val monTour = etat.idJoueurQuestionCourante == model.joueur?.idJoueur?.id
                             val message = if (monTour) "À vous de jouer!" else "Attente adversaire..."
                             vue.updateStatus(message, if (monTour) Color.GREEN else Color.ORANGE)
+                            vue.fixeControlleurGrille(ControleurSelectionnerPerso(vue, model))
                         }
 
                     } catch (e: Exception) {

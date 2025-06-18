@@ -50,7 +50,7 @@ class PartieVue : HBox() {
         textFill = Color.BLUE
     }
 
-    private val instructionLabel = Label("Cliquez sur un personnage pour le sélectionner").apply {
+    val instructionLabel = Label("Cliquez sur un personnage pour le sélectionner").apply {
         font = Font.font("Arial", FontWeight.NORMAL, 12.0)
         textFill = Color.DARKBLUE
         padding = Insets(5.0)
@@ -200,6 +200,15 @@ class PartieVue : HBox() {
 
     fun fixeControleurBouton(bouton: Button, action: EventHandler<ActionEvent>) {
         bouton.onAction = action
+    }
+
+    fun fixeControlleurGrille(controleur: EventHandler<MouseEvent>) {
+        for (node in gridPane.getChildren()) {
+            if (node is VBox) {
+                val vbox = node
+                vbox.setOnMouseClicked(controleur)
+            }
+        }
     }
 
 }
