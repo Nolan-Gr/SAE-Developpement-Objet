@@ -22,7 +22,7 @@ class AccueilVue : BorderPane() {
     val creerPartieBtn = Button("🎯 Créer une partie")
     val rejoindrePartieBtn = Button("🚀 Rejoindre une partie")
     val listeJoueursBtn = Button("👥 Liste des joueurs")
-    val actualiserPartiesBtn = Button("🔄 Actualiser") // Nouveau bouton
+    val actualiserPartiesBtn = Button("🔄 Actualiser")
     val gameIdField = TextField()
     val nomField = TextField()
     val prenomField = TextField()
@@ -258,7 +258,6 @@ class AccueilVue : BorderPane() {
         card.alignment = Pos.CENTER
         card.padding = Insets(20.0)
 
-        // Couleurs alternées avec transparence
         val bgColor = if (index % 2 == 0) "rgba(255, 255, 255, 0.2)" else "rgba(255, 255, 255, 0.15)"
 
         card.style = """

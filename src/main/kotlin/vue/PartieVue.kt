@@ -18,7 +18,6 @@ import javafx.event.EventHandler
 import java.net.URLEncoder
 
 class PartieVue : HBox() {
-    // Boutons avec nouveaux styles
     val sendButton = Button("Envoyer").apply { style = actionButtonStyle("#4facfe", "#00f2fe") }
     val yesButton = Button("Oui").apply { style = actionButtonStyle("#38ef7d", "#11998e") }
     val noButton = Button("Non").apply { style = actionButtonStyle("#ff758c", "#ff7eb3") }
@@ -85,12 +84,10 @@ class PartieVue : HBox() {
         """
     }
 
-    // Variables pour la gestion de la sélection
     private var selectionMode = true
     private var personnageSelectionne = false
     private var controleurSelection: ((Int, Int) -> Unit)? = null
 
-    // Labels avec nouveaux styles
     private val statusLabel = Label("Initialisation...").apply {
         style = """
             -fx-font-size: 18px;
@@ -109,7 +106,6 @@ class PartieVue : HBox() {
     }
 
     init {
-        // Style global de la vue
         background = Background(BackgroundFill(
             LinearGradient(0.0, 0.0, 1.0, 1.0, true, CycleMethod.NO_CYCLE,
                 Stop(0.0, Color.web("#141e30")),
@@ -121,7 +117,6 @@ class PartieVue : HBox() {
         padding = Insets(25.0)
         alignment = Pos.CENTER
 
-        // Configuration des panneaux
         panneauGauche.style = """
             -fx-background-color: rgba(0,0,0,0.2);
             -fx-background-radius: 25;
@@ -134,7 +129,6 @@ class PartieVue : HBox() {
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 20, 0, 0, 5);
         """
         historiquequestion.children.add(labelhistorique)
-        // Organisation initiale - Modifié selon les demandes
         panneauDroite.children.addAll(
             statusLabel,
             instructionLabel,
@@ -195,7 +189,6 @@ class PartieVue : HBox() {
         """
     }
 
-    // ... (le reste du code reste inchangé)
     fun creerGrille(personnages: List<List<info.but1.sae2025.data.Personnage>>): List<List<info.but1.sae2025.data.Personnage>> {
         gridPane.children.clear()
         gridPane.columnConstraints.clear()
@@ -204,7 +197,6 @@ class PartieVue : HBox() {
         statusLabel.text = if (selectionMode) "Sélectionnez votre personnage" else "Partie en cours"
         instructionLabel.isVisible = selectionMode
 
-        // Configuration de la grille
         for (i in 0 until 6) {
             gridPane.columnConstraints.add(ColumnConstraints().apply { percentWidth = 100.0 / 6 })
         }
@@ -212,7 +204,6 @@ class PartieVue : HBox() {
             gridPane.rowConstraints.add(RowConstraints().apply { percentHeight = 100.0 / 4 })
         }
 
-        // Remplissage de la grille
         for (i in personnages.indices) {
             for (j in personnages[i].indices) {
                 val personnage = personnages[i][j]

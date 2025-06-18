@@ -36,19 +36,15 @@ class ControleurCreationPartie(vue : AccueilVue, model : ModelePartie, chargemen
         try {
             val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: throw IllegalStateException("Aucun joueur connecté")
 
-            // Créer la partie
             model.idPartie = model.server.requeteCreationPartie(idJoueur, model.joueur?.idJoueur?.cle.toString())
             println("Partie créée avec l'ID: ${model.idPartie}")
 
-            // Afficher l'ID de la partie dans la vue de chargement
             chargementVue.setID(model.idPartie)
-            chargementVue.chargement = false // En attente d'un adversaire
+            chargementVue.chargement = false
             chargementVue.changerEtat()
 
-            // Passer à la scène de chargement
             primaryStage.scene = chargementScene
 
-            // Initialiser la partie dans un thread séparé
             val task = object : Task<Void>() {
                 override fun call(): Void? {
                     try {
