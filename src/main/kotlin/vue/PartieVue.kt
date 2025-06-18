@@ -25,6 +25,8 @@ class PartieVue : HBox() {
     private val historyButton = Button("Voir historique")
     val getreponse = Button("VoirReponse")
     val getquestion = Button("VoirQuestion")
+    var historiquequestion = VBox()
+    var labelhistorique = Label("")
     private var imagePerso = ImageView(Image("http://172.26.69.145:8080/resources/but1/IUT_Nantes.jpg")).apply {
         fitWidth = 150.0
         fitHeight = 200.0
@@ -129,7 +131,8 @@ class PartieVue : HBox() {
         if (panneauGauche.children.isEmpty()) {
             val questionContainer = HBox(questionField, sendButton)
             panneauGauche.children.addAll(gridPane, questionContainer)
-            panneauDroite.children.addAll(imagePerso, HBox(guessButton, neSaisPasButton), historyButton, questionBox, xfield, yfield, getreponse, getquestion, HBox(yesButton, noButton))
+            historiquequestion.children.add(labelhistorique)
+            panneauDroite.children.addAll(imagePerso, HBox(guessButton, neSaisPasButton), historyButton, questionBox, xfield, yfield, getreponse, getquestion, historiquequestion, HBox(yesButton, noButton))
             children.addAll(panneauGauche, panneauDroite)
         }
 

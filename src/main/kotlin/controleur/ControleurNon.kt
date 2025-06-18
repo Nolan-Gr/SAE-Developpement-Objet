@@ -16,6 +16,7 @@ class ControleurNon(vue : PartieVue, model : ModelePartie) : EventHandler<Action
 
     override fun handle(event : ActionEvent){
         model.donnerReponse(model.joueur,"non")
+        model.historiqueQuestion.add(model.server.requeteEtatPartie(model.idPartie).questionCourante)
         println(model.server.requeteEtatPartie(model.idPartie))
     }
 }

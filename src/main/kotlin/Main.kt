@@ -73,6 +73,7 @@ class MainQuiEstCe: Application() {
         partieVue.fixeControleurBouton(boutonnon, ControleurNon(partieVue,model))
         partieVue.fixeControleurBouton(boutonjesaispas, ControleurJeSaisPas(partieVue,model))
         partieVue.fixeControleurBouton(boutondeviner, ControleurDeviner(partieVue,model,finpartiescene,finpartievue,primaryStage))
+        partieVue.fixeControleurBouton(boutonhistorique, ControleurHistorique(partieVue,model))
         finpartievue.fixeControleurBouton(boutonmenu, ControleurRetourMenu(finpartievue,model,sceneaccueil,accueilVue,primaryStage))
         accueilVue.fixeControleurBouton(boutonActualiserParties, ControleurListeParties(accueilVue, model))
         controleurListeParties.handle(null)
