@@ -9,6 +9,7 @@ import controleur.ControleurGetReponse
 import controleur.ControleurJeSaisPas
 //import controleur.ControleurEnvoyerQuestion
 import controleur.ControleurListeJoueurs
+import controleur.ControleurListeParties
 import controleur.ControleurNon
 import controleur.ControleurOui
 import controleur.ControleurRejoindrePartie
@@ -54,9 +55,7 @@ class MainQuiEstCe: Application() {
         val boutonjesaispas = partieVue.neSaisPasButton
         val boutondeviner = partieVue.guessButton
         val finpartievue = FinPartieVue()
-        val finpartiescene = Scene(finpartievue,dimensionx,dimensiony)
         val boutonmenu = finpartievue.boutonMenuPrincipal
-        val finpartievue = FinPartieVue()
         val finpartiescene = Scene(finpartievue,dimensionx,dimensiony)
         val boutonActualiserParties = accueilVue.actualiserPartiesBtn
         val controleurListeParties = ControleurListeParties(accueilVue, model)
@@ -77,6 +76,7 @@ class MainQuiEstCe: Application() {
         finpartievue.fixeControleurBouton(boutonmenu, ControleurRetourMenu(finpartievue,model,sceneaccueil,accueilVue,primaryStage))
         accueilVue.fixeControleurBouton(boutonActualiserParties, ControleurListeParties(accueilVue, model))
         controleurListeParties.handle(null)
+
         primaryStage.scene = sceneaccueil
         primaryStage.show()
     }
