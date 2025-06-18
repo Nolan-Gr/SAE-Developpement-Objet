@@ -31,10 +31,7 @@ class ControleurEnvoyerQuestion(vue : PartieVue, model : ModelePartie) : EventHa
             }
         }
         val question = vue.questionField.text
-        val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
-        model.server.requetePoserQuestion(model.idPartie,idJoueur,model.joueur?.idJoueur?.cle.toString(),question)
-        model.historiqueQuestion.add(model.server.requeteEtatPartie(model.idPartie).questionCourante)
-        model.historiqueQuestion.add(model.server.requeteEtatPartie(model.idPartie).reponseCourante)
+        model.poserQuestion(model.joueur, question)
         vue.questionBox.text = question
         println(model.historiqueQuestion)
         println(model.server.requeteEtatPartie(model.idPartie))
