@@ -3,9 +3,7 @@ package controleur
 import vue.PartieVue
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
-import modele.JoueurV2
 import modele.ModelePartie
-import vue.AccueilVue
 import javafx.application.Platform
 import kotlin.concurrent.thread
 
