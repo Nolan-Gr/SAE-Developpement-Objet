@@ -17,6 +17,17 @@ class ControleurEnvoyerQuestion(vue : PartieVue, model : ModelePartie) : EventHa
     }
 
     override fun handle(event : ActionEvent){
+        thread(isDaemon = true) {
+            model.attendre("ATTENTE_REPONSE")
+            println("thread entré")
+
+            Platform.runLater {
+                vue.noButton.isVisible = true
+                vue.yesButton.isVisible = true
+                vue.questionField.isVisible = false
+                vue.sendButton.isVisible = false
+            }
+        }
         val question = vue.questionField.text
         val idJoueur = model.joueur?.idJoueur?.id?.toInt() ?: 0
         model.server.requetePoserQuestion(model.idPartie,idJoueur,model.joueur?.idJoueur?.cle.toString(),question)

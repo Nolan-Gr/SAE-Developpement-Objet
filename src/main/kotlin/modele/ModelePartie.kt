@@ -1,6 +1,8 @@
 package modele
 
 import info.but1.sae2025.QuiEstCeClient
+import info.but1.sae2025.data.ETAPE
+import info.but1.sae2025.data.EtatPartie
 import info.but1.sae2025.data.Personnage
 import info.but1.sae2025.exceptions.QuiEstCeException
 
@@ -131,5 +133,30 @@ class ModelePartie(
     fun verifierSelectionPersonnages(): Boolean {
         val etat = server.requeteEtatPartie(idPartie)
         return etat.etape.name != "INITIALISATION"
+    }
+
+    fun attendre(msg: String) {
+        if (this.isValidState(msg)) {
+            var stateReached = false
+            var etat: EtatPartie
+            while (!stateReached) {
+                etat = server.requeteEtatPartie(idPartie)
+
+                if (etat.etape.name != msg) {
+                    stateReached = true
+                }
+
+                Thread.sleep(500)
+            }
+        }
+    }
+
+    fun isValidState(msg: String): Boolean {
+        return try {
+            ETAPE.valueOf(msg.uppercase())
+            true
+        } catch (e: IllegalArgumentException) {
+            false
+        }
     }
 }
