@@ -59,6 +59,7 @@ class MainQuiEstCe: Application() {
         val finpartiescene = Scene(finpartievue,dimensionx,dimensiony)
         val boutonActualiserParties = accueilVue.actualiserPartiesBtn
         val controleurListeParties = ControleurListeParties(accueilVue, model)
+        val boutonhistorique = partieVue.historyButton
 
         // Modification: passer chargementScene et partieScene, ainsi que chargementVue
         accueilVue.fixeControleurBouton(boutoncreation, ControleurCreationPartie(accueilVue,model,chargementScene,partieScene,primaryStage, chargementVue, partieVue))

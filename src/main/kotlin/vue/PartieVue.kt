@@ -22,7 +22,7 @@ class PartieVue : HBox() {
     val noButton = Button("Non")
     val guessButton = Button("Devinez personnage")
     val neSaisPasButton = Button("Je ne sais pas")
-    private val historyButton = Button("Voir historique")
+    val historyButton = Button("Voir historique")
     val getreponse = Button("VoirReponse")
     val getquestion = Button("VoirQuestion")
     var historiquequestion = VBox()
