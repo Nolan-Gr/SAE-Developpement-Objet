@@ -23,9 +23,14 @@ class AccueilVue : BorderPane() {
     val creerPartieBtn = Button("🎯 Créer une partie")
     val rejoindrePartieBtn = Button("🚀 Rejoindre une partie")
     val listeJoueursBtn = Button("👥 Liste des joueurs")
+    val actualiserPartiesBtn = Button("🔄 Actualiser") // Nouveau bouton
     val gameIdField = TextField()
     val nomField = TextField()
     val prenomField = TextField()
+
+    // Container pour les parties (ajouté)
+    private lateinit var gamesListContainer: VBox
+    private lateinit var gamesScrollPane: ScrollPane
 
     init {
         // Arrière-plan principal avec gradient
@@ -144,8 +149,6 @@ class AccueilVue : BorderPane() {
         return container
     }
 
-
-
     private fun createCenterContainer(): HBox {
         val container = HBox(30.0)
         container.padding = Insets(20.0, 40.0, 40.0, 40.0)
@@ -180,6 +183,10 @@ class AccueilVue : BorderPane() {
         gamesContainer.padding = Insets(25.0)
         gamesContainer.alignment = Pos.CENTER
 
+        // Header avec titre et bouton actualiser
+        val headerContainer = HBox(20.0)
+        headerContainer.alignment = Pos.CENTER_LEFT
+
         val title = Label("🎮 Parties disponibles")
         title.style = """
             -fx-font-size: 22px;
@@ -188,21 +195,19 @@ class AccueilVue : BorderPane() {
             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 2, 0, 1, 1);
         """
 
-        val parties = listOf(
-            GameInfo("Partie n°43", "1/2 Joueurs", "Alice"),
-            GameInfo("Partie n°75", "1/2 Joueurs", "Bob"),
-            GameInfo("Partie n°173", "2/2 Joueurs", "Charlie"),
-            GameInfo("Partie n°215", "1/2 Joueurs", "Diana")
-        )
+        // Stylisation du bouton actualiser
+        setupButtonStyle(actualiserPartiesBtn, "#17a2b8", "#138496", 12.0, 120.0, 35.0)
 
-        val gamesScrollPane = ScrollPane()
-        val gamesListContainer = VBox(12.0)
+        val spacer = Region()
+        HBox.setHgrow(spacer, Priority.ALWAYS)
+        headerContainer.children.addAll(title, spacer, actualiserPartiesBtn)
+
+        gamesScrollPane = ScrollPane()
+        gamesListContainer = VBox(12.0)
         gamesListContainer.padding = Insets(10.0)
 
-        parties.forEachIndexed { index, partie ->
-            val gameRow = createModernGameRow(partie, index)
-            gamesListContainer.children.add(gameRow)
-        }
+        // Initialisation avec des parties par défaut (sera remplacé par les vraies données)
+        initialiserPartiesParDefaut()
 
         gamesScrollPane.content = gamesListContainer
         gamesScrollPane.prefHeight = 280.0
@@ -215,12 +220,53 @@ class AccueilVue : BorderPane() {
         gamesScrollPane.vbarPolicy = ScrollPane.ScrollBarPolicy.AS_NEEDED
         gamesScrollPane.isFitToWidth = true
 
-        gamesContainer.children.addAll(title, gamesScrollPane)
+        gamesContainer.children.addAll(headerContainer, gamesScrollPane)
         container.children.add(gamesContainer)
         return container
     }
 
-    private fun createModernGameRow(game: GameInfo, index: Int): VBox {
+    private fun initialiserPartiesParDefaut() {
+        val parties = listOf(
+            GameInfo("Partie n°43", "1/2 Joueurs", "Alice"),
+            GameInfo("Partie n°75", "1/2 Joueurs", "Bob"),
+            GameInfo("Partie n°173", "2/2 Joueurs", "Charlie"),
+            GameInfo("Partie n°215", "1/2 Joueurs", "Diana")
+        )
+
+        parties.forEachIndexed { index, partie ->
+            val gameRow = createModernGameRow(partie, index)
+            gamesListContainer.children.add(gameRow)
+        }
+    }
+
+    // Nouvelle méthode pour mettre à jour les parties disponibles
+    fun mettreAJourPartiesDisponibles(partiesIds: List<Int>) {
+        gamesListContainer.children.clear()
+
+        if (partiesIds.isEmpty()) {
+            val messageVide = Label("Aucune partie disponible pour le moment")
+            messageVide.style = """
+                -fx-font-size: 16px;
+                -fx-text-fill: black;
+                -fx-font-style: italic;
+                -fx-padding: 20;
+            """
+            gamesListContainer.children.add(messageVide)
+        } else {
+            partiesIds.forEachIndexed { index, partieId ->
+                // On crée des parties avec les vrais IDs
+                val gameInfo = GameInfo(
+                    "Partie n°$partieId",
+                    "En attente...", // On pourrait ajouter une requête pour connaître le nombre de joueurs
+                    "Inconnu" // On pourrait ajouter une requête pour connaître le créateur
+                )
+                val gameRow = createModernGameRow(gameInfo, index, partieId)
+                gamesListContainer.children.add(gameRow)
+            }
+        }
+    }
+
+    private fun createModernGameRow(game: GameInfo, index: Int, partieId: Int? = null): VBox {
         val card = VBox(15.0)
         card.alignment = Pos.CENTER
         card.padding = Insets(20.0)
@@ -272,7 +318,9 @@ class AccueilVue : BorderPane() {
         setupButtonStyle(joinButton, "#FC466B", "#3F5EFB", 12.0, 350.0, 35.0)
 
         joinButton.setOnAction {
-            showAlert("Rejoindre partie", "Rejoindre ${game.name} créée par ${game.creator}")
+            val idPartie = partieId ?: extractPartieIdFromName(game.name)
+            gameIdField.text = idPartie.toString()
+            showAlert("Rejoindre partie", "ID de la partie $idPartie ajouté dans le champ")
         }
 
         card.children.addAll(topRow, joinButton)
@@ -286,6 +334,10 @@ class AccueilVue : BorderPane() {
         }
 
         return card
+    }
+
+    private fun extractPartieIdFromName(name: String): Int {
+        return name.substringAfter("n°").toIntOrNull() ?: 0
     }
 
     private fun createGameActionsSection(): VBox {
