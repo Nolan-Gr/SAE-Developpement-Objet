@@ -9,47 +9,82 @@ import ControleurSelectionnerPerso
 import javafx.scene.Scene
 import javafx.stage.Stage
 
-class ControleurSelectionPersonnage(private val model: ModelePartie, private val vue: PartieVue, nouvScene : Scene, primaryStage : Stage) {
+class ControleurSelectionPersonnage(
+    private val model: ModelePartie,
+    private val vue: PartieVue,
+    nouvScene: Scene,
+    primaryStage: Stage
+) {
 
-    private val nouvScene : Scene
-    private val primaryStage : Stage
+    private val nouvScene: Scene = nouvScene
+    private val primaryStage: Stage = primaryStage
+    private val controleurSync = ControleurSynchronisation(vue, model)
 
     init {
-        this.nouvScene = nouvScene
-        this.primaryStage = primaryStage
         vue.setControleurSelection { ligne, colonne ->
-            // 1. Enregistrer le choix du personnage
-            model.choixPersonnage(ligne, colonne)
 
-            // 2. Mettre à jour la vue
+            model.choixPersonnage(ligne, colonne)
             vue.activerModeJeu()
             vue.updateStatus("Personnage sélectionné. Synchronisation...", Color.ORANGE)
 
-            // 3. Lancer la synchronisation
             val syncTask = object : Task<Void>() {
                 override fun call(): Void? {
                     try {
-                        // Attendre que les deux joueurs aient sélectionné
+                        // Attendre que tous les joueurs aient sélectionné leur personnage
                         while (!model.verifierSelectionPersonnages()) {
                             Thread.sleep(1000)
                         }
 
-                        // Récupérer l'ID de l'adversaire
+                        // Récupérer les informations de la partie
                         val etat = model.server.requeteEtatPartie(model.idPartie)
                         val idAdversaire = if (etat.idJoueur1 == model.joueur?.idJoueur?.id)
                             etat.idJoueur2 else etat.idJoueur1
 
-                        // Échanger les grilles
                         Platform.runLater {
-                            // Récupérer et afficher la grille de l'adversaire
-                            val grilleAdversaire = model.server.requeteGrilleJoueur(model.idPartie, idAdversaire)
-                            vue.creerGrille(grilleAdversaire)
+                            try {
+                                // Charger la grille de l'adversaire
+                                val grilleAdversaire = model.server.requeteGrilleJoueur(model.idPartie, idAdversaire)
+                                vue.creerGrille(grilleAdversaire)
 
-                            // Déterminer qui commence
-                            val monTour = etat.idJoueurQuestionCourante == model.joueur?.idJoueur?.id
-                            val message = if (monTour) "À vous de jouer!" else "Attente adversaire..."
-                            vue.updateStatus(message, if (monTour) Color.GREEN else Color.ORANGE)
-                            vue.fixeControlleurGrille(ControleurSelectionnerPerso(vue, model,nouvScene,primaryStage))
+                                // Configurer le contrôleur de grille
+                                vue.fixeControlleurGrille(ControleurSelectionnerPerso(vue, model, nouvScene, primaryStage))
+
+                                // Démarrer la surveillance des états
+                                controleurSync.demarrerSurveillance()
+
+                                // Vérifier l'état initial
+                                val etatInitial = model.server.requeteEtatPartie(model.idPartie)
+                                when (etatInitial.etape.name) {
+                                    "ATTENTE_QUESTION" -> {
+                                        if (etatInitial.idJoueurQuestionCourante == model.joueur?.idJoueur?.id) {
+                                            vue.updateStatus("À vous de jouer! Posez une question.", Color.GREEN)
+                                        } else {
+                                            vue.updateStatus("En attente de l'adversaire...", Color.ORANGE)
+                                        }
+                                    }
+                                    "ATTENTE_REPONSE" -> {
+                                        if (etatInitial.idJoueurReponseCourante == model.joueur?.idJoueur?.id) {
+                                            vue.updateStatus("À vous de jouer! Répondez à la question.", Color.GREEN)
+                                        } else {
+                                            vue.updateStatus("En attente de la réponse...", Color.ORANGE)
+                                        }
+                                    }
+                                    "ATTENTE_REFLEXION" -> {
+                                        if (etatInitial.idJoueurQuestionCourante == model.joueur?.idJoueur?.id) {
+                                            vue.updateStatus("À vous de jouer! Devinez ou continuez.", Color.GREEN)
+                                        } else {
+                                            vue.updateStatus("En attente de l'adversaire...", Color.ORANGE)
+                                        }
+                                    }
+                                    else -> {
+                                        vue.updateStatus("Partie prête!", Color.GREEN)
+                                    }
+                                }
+
+                            } catch (e: Exception) {
+                                vue.updateStatus("Erreur lors du chargement: ${e.message}", Color.RED)
+                                println("Erreur détaillée: ${e.printStackTrace()}")
+                            }
                         }
 
                     } catch (e: Exception) {

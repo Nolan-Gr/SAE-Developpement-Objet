@@ -3,6 +3,7 @@ package controleur
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import javafx.scene.Scene
+import javafx.scene.paint.Color
 import javafx.stage.Stage
 import modele.ModelePartie
 import vue.FinPartieVue
@@ -23,12 +24,10 @@ class ControleurDeviner(vue : PartieVue, model : ModelePartie, nouvScene : Scene
         this.primaryStage = primaryStage
     }
 
-    override fun handle(event : ActionEvent){
-        val xfield = vue.xfield.text.toInt()
-        val yfield = vue.yfield.text.toInt()
-        model.devinePersonnage(model.joueur, xfield, yfield)
-        if (model.server.requeteEtatPartie(model.idPartie).etape.name == "TERMINEE") {
-            primaryStage.scene = nouvScene
-        }
+    override fun handle(event : ActionEvent) {
+        // Activer le mode devinette
+        vue.updateStatus("Cliquez droit sur un personnage pour deviner", Color.PURPLE)
+        vue.guessButton.isDisable = true
+        vue.neSaisPasButton.isDisable = true
     }
 }

@@ -1,37 +1,31 @@
 package controleur
 
-import vue.PartieVue
 import javafx.event.ActionEvent
 import javafx.event.EventHandler
 import modele.ModelePartie
-import javafx.application.Platform
-import kotlin.concurrent.thread
+import vue.PartieVue
 
-class ControleurEnvoyerQuestion(vue : PartieVue, model : ModelePartie) : EventHandler<ActionEvent> {
-    private val vue : PartieVue
-    private val model : ModelePartie
+class ControleurEnvoyerQuestion(private val vue: PartieVue, private val model: ModelePartie) : EventHandler<ActionEvent> {
 
-    init {
-        this.vue = vue
-        this.model = model
-    }
+    override fun handle(event: ActionEvent) {
+        try {
+            val question = vue.questionField.text.trim()
 
-    override fun handle(event : ActionEvent){
-        thread(isDaemon = true) {
-            model.attendre("ATTENTE_REPONSE")
-            println("thread entré")
-
-            Platform.runLater {
-                vue.noButton.isVisible = true
-                vue.yesButton.isVisible = true
-                vue.questionField.isVisible = false
-                vue.sendButton.isVisible = false
+            if (question.isEmpty()) {
+                vue.updateStatus("Veuillez saisir une question", javafx.scene.paint.Color.RED)
+                return
             }
+
+            model.poserQuestion(model.joueur, question)
+            vue.questionBox.text = question
+
+            // Vider le champ de question
+            vue.questionField.text = ""
+
+            // Pas besoin de gérer l'interface ici, le ControleurSynchronisation s'en charge
+            println("Question envoyée: $question")
+        } catch (e: Exception) {
+            vue.updateStatus("Erreur: ${e.message}", javafx.scene.paint.Color.RED)
         }
-        val question = vue.questionField.text
-        model.poserQuestion(model.joueur, question)
-        vue.questionBox.text = question
-        println(model.historiqueQuestion)
-        println(model.server.requeteEtatPartie(model.idPartie))
     }
 }

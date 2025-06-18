@@ -41,7 +41,7 @@ class ModelePartie(
         return historiqueQuestion
     }
 
-    fun devinePersonnage(joueur :  JoueurV2?, ligne: Int, colonne: Int) : Boolean {
+    fun devinePersonnage(joueur: JoueurV2?, ligne: Int, colonne: Int): Boolean {
         val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
         val etat = server.requeteEtatPartie(idPartie)
         if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == joueur?.idJoueur?.id) {
@@ -142,7 +142,8 @@ class ModelePartie(
             while (!stateReached) {
                 etat = server.requeteEtatPartie(idPartie)
 
-                if (etat.etape.name != msg) {
+                // CORRECTION: Attendre JUSQU'À ce que l'état soit atteint
+                if (etat.etape.name == msg) {
                     stateReached = true
                 }
 
@@ -157,6 +158,22 @@ class ModelePartie(
             true
         } catch (e: IllegalArgumentException) {
             false
+        }
+    }
+
+    // Nouvelle méthode pour attendre spécifiquement la fin de partie
+    fun attendreFinPartie(): Boolean {
+        while (true) {
+            try {
+                val etat = server.requeteEtatPartie(idPartie)
+                if (etat.etape.name == "TERMINEE") {
+                    return true
+                }
+                Thread.sleep(1000)
+            } catch (e: Exception) {
+                println("Erreur lors de l'attente de fin de partie: ${e.message}")
+                Thread.sleep(2000)
+            }
         }
     }
 }
