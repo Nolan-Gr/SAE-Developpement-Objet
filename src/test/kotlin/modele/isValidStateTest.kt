@@ -8,7 +8,7 @@ class isValidStateTest {
 
     private lateinit var client: QuiEstCeClient
     private lateinit var model : ModelePartie
-    val listeEtat : List<String> = listOf("initialisation", "IniTiaLiSATion", "attente_question", "aTteNTe_QueStiON", "attente_reponse", "attente_reflexion", "terminee", "faux_etat")
+    val listeEtat : List<String> = listOf("creee", "initialisation", "IniTiaLiSATion", "attente_question", "aTteNTe_QueStiON", "attente_reponse", "attente_reflexion", "terminee", "faux_etat")
 
     @BeforeEach
     fun initialisationPartie() {
@@ -53,7 +53,12 @@ class isValidStateTest {
 
     @Test
     fun isValidStateTC8() {
-        assert(!model.isValidState(listeEtat[7]))
+        assert(model.isValidState(listeEtat[7]))
+    }
+
+    @Test
+    fun isValidStateTC9() {
+        assert(!model.isValidState(listeEtat[8]))
     }
 
 }
