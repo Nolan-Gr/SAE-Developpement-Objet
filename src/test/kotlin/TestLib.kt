@@ -49,7 +49,7 @@ class TestLib {
 
     @Test
     fun ConstructeurExceptionsTC2() { //connexion impossible (hôte injoignable)
-        assertThrows<UnresolvedAddressException> {
+        assertThrows<ConnectTimeoutException> {
             QuiEstCeClient("coucou.com", 8080)
         }
     }
