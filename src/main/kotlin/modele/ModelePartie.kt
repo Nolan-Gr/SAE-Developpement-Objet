@@ -119,7 +119,7 @@ class ModelePartie(
     fun choixPersonnage(ligne : Int, colonne: Int) {
         val etat = server.requeteEtatPartie(idPartie)
         val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
-        if (etat.etape.name == "INITIALISATION") {
+        if (etat.etape.name == "INITIALISATION" && grillePersonnage != null) {
             server.requeteChoixPersonnage(idPartie,idJoueur,joueur?.idJoueur?.cle.toString(),ligne,colonne)
         }
     }
