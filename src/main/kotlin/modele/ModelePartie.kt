@@ -44,7 +44,10 @@ class ModelePartie(
     fun devinePersonnage(joueur: JoueurV2?, ligne: Int, colonne: Int): Boolean {
         val idJoueur = joueur?.idJoueur?.id?.toInt() ?: 0
         val etat = server.requeteEtatPartie(idPartie)
-        if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == joueur?.idJoueur?.id) {
+        println(etat.idJoueurQuestionCourante == joueur?.idJoueur?.id)
+        if (ligne > 3 || ligne < 0 || colonne > 5 || colonne < 0) {
+            throw IllegalArgumentException("ligne non comprise entre 0 et 3 ou colonne non comprise entre 0 et 5")
+        } else if (etat.etape.name == "ATTENTE_REFLEXION" && etat.idJoueurQuestionCourante == joueur?.idJoueur?.id) {
             return server.requeteTrouve(idPartie, idJoueur, joueur.idJoueur.cle, ligne, colonne)
         } else {
             throw QuiEstCeException("pas en attente de réflexion")
