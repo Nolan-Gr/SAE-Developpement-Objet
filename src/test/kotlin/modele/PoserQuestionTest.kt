@@ -63,4 +63,10 @@ class PoserQuestionTest {
         val etat = client.requeteEtatPartie(idPartie)
         assertEquals("question", etat.questionCourante)
     }
+
+    @Test
+    fun poserQuestionTC4() { // état "ATTENTE_QUESTION" non atteint
+        client.requeteChoixPersonnage(idPartie, idJ2, cleJ2, 2, 2)
+        assertThrows<IllegalArgumentException> {model.poserQuestion(joueur1, "")}
+    }
 }
