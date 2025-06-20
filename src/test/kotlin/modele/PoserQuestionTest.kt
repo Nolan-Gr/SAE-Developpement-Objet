@@ -65,7 +65,7 @@ class PoserQuestionTest {
     }
 
     @Test
-    fun poserQuestionTC4() { // état "ATTENTE_QUESTION" non atteint
+    fun poserQuestionTC4() { // question chaîne de string vide
         client.requeteChoixPersonnage(idPartie, idJ2, cleJ2, 2, 2)
         assertThrows<IllegalArgumentException> {model.poserQuestion(joueur1, "")}
     }

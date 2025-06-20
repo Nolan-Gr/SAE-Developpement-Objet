@@ -75,4 +75,13 @@ class DonnerReponseTest {
         val etat = client.requeteEtatPartie(idPartie)
         assertEquals("oui", etat.reponseCourante)
     }
+
+    @Test
+    fun donnerReponseTC5() { // la réponse donnée est une chaîne vide
+        model.poserQuestion(joueur1, "question")
+        client.requeteDonnerReponse(idPartie, idJ2, cleJ2, "oui")
+        client.requeteChercherEncore(idPartie,idJ1,cleJ1)
+        client.requetePoserQuestion(idPartie,idJ2,cleJ2,"question")
+        assertThrows<IllegalArgumentException> {model.donnerReponse(joueur1, "")}
+    }
 }
